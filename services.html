@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Services | Studio Vision</title>
+  <meta name="description" content="Studio Vision services: room additions, kitchen remodels, bathroom remodels, full home renovations, and city permit coordination in Irvine, CA."/>
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="Logo.png" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Raleway:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* SERVICE ROWS */
+    .services-list { display: flex; flex-direction: column; gap: 0; }
+    .service-row {
+      display: grid; grid-template-columns: auto 1fr; gap: 0;
+      border-bottom: 1px solid var(--border-light); padding: 3rem 0; transition: background 0.3s;
+    }
+    .service-row:first-child { border-top: 1px solid var(--border-light); }
+    .service-row:hover { background: var(--off-white); }
+    .service-num {
+      font-family: var(--serif); font-size: 3.5rem; font-weight: 300;
+      color: var(--gold-pale); line-height: 1; padding-right: 3rem; min-width: 90px; transition: color 0.3s;
+    }
+    .service-row:hover .service-num { color: var(--gold); }
+    .service-content h3 {
+      font-family: var(--serif); font-size: 1.6rem; font-weight: 400;
+      margin-bottom: 0.8rem; transition: color 0.2s;
+    }
+    .service-row:hover .service-content h3 { color: var(--gold); }
+    .service-content p { font-size: 0.95rem; color: var(--gray-text); font-weight: 300; line-height: 1.9; max-width: 700px; }
+    .service-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.2rem; }
+    @media (max-width: 768px) {
+      .service-row { grid-template-columns: 1fr; }
+      .service-num { font-size: 2rem; padding-right: 0; padding-bottom: 1rem; }
+    }
+
+    /* WHY CHOOSE — contrast-fixed */
+    .why-bg { background: var(--black); }
+    .mini-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap: 1.5rem; margin-top: 2.5rem; }
+    .mini-card { padding: 1.8rem; border: 1px solid rgba(255,255,255,0.07); }
+    .mini-card h4 { font-family: var(--serif); font-size: 1.2rem; color: var(--white); margin-bottom: 0.5rem; }
+    .mini-card p { font-size: 0.85rem; color: rgba(255,255,255,0.6); font-weight: 300; }
+    .why-bg .section-title { color: var(--white); }
+    @media (max-width: 768px) { .why-bg { padding-left: 1.5rem; padding-right: 1.5rem; } }
+
+    /* CTA — gold background variant */
+    .cta-band { background: var(--gold); padding: 5rem 3rem; text-align: center; }
+    .cta-band h2 { font-family: var(--serif); font-size: clamp(2rem,3.5vw,2.8rem); font-weight: 300; color: var(--black); margin-bottom: 0.8rem; }
+    .cta-band p { font-size: 1rem; color: rgba(11,11,11,0.65); margin-bottom: 2rem; font-weight: 300; }
+    @media (max-width: 768px) { .cta-band { padding-left: 1.5rem; padding-right: 1.5rem; } }
+  </style>
+</head>
+<body>
+
+<header id="site-header">
+  <div class="logo"><img src="Logo.png" alt="Studio Vision"></div>
+  <nav><ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="services.html" class="active">Services</a></li>
+    <li><a href="projects.html">Projects</a></li>
+    <li><a href="testimonials.html">Testimonials</a></li>
+    <li><a href="designer.html" class="nav-designer">Designer</a></li>
+    <li><a href="contact.html" class="nav-cta">Contact</a></li>
+  </ul></nav>
+  <button class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+
+<div class="page-hero" style="background: linear-gradient(to right, rgba(11,11,11,0.85) 50%, rgba(11,11,11,0.45)), url('photos/hero/services.jpg') center top/cover no-repeat;">
+  <div>
+    <div class="page-eyebrow">What We Offer</div>
+    <h1>Our Services</h1>
+  </div>
+</div>
+
+<!-- SERVICES LIST -->
+<section class="section-pad">
+  <div class="container">
+    <div class="section-label fade-up">Comprehensive Design Solutions</div>
+    <h2 class="section-title fade-up delay-1">Everything Your Home Needs</h2>
+    <div class="divider"></div>
+
+    <div class="services-list">
+
+      <div class="service-row fade-up">
+        <div class="service-num">01</div>
+        <div class="service-content">
+          <h3>Room Additions</h3>
+          <p>Whether you need more space for a growing family, a home office, or guest accommodations, our room additions are crafted to look and feel like they've always been part of your home. We design with architectural harmony in mind — ensuring functionality, natural light, and style go hand-in-hand. Our process includes spatial analysis, permitting, structural coordination, and finish selection. Each addition not only expands square footage but improves overall livability and resale value.</p>
+          <div class="service-tags">
+            <span class="tag">Spatial Analysis</span>
+            <span class="tag">Structural Coordination</span>
+            <span class="tag">City Permitting</span>
+            <span class="tag">Finish Selection</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="service-row fade-up">
+        <div class="service-num">02</div>
+        <div class="service-content">
+          <h3>Kitchen Remodels</h3>
+          <p>Your kitchen is the heart of your home — and we treat it that way. From full reconfigurations to finish upgrades, we create kitchens that are both beautiful and practical. We enhance flow, integrate storage solutions, and use durable, modern materials that make everyday cooking and gathering a joy. Whether you prefer minimalist modernism or cozy warmth, we tailor every layout and surface to your lifestyle. We manage cabinetry, lighting, flooring, countertops, and appliance integration.</p>
+          <div class="service-tags">
+            <span class="tag">Layout Design</span>
+            <span class="tag">Cabinetry</span>
+            <span class="tag">Lighting Design</span>
+            <span class="tag">Countertops &amp; Flooring</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="service-row fade-up">
+        <div class="service-num">03</div>
+        <div class="service-content">
+          <h3>Bathroom Remodels</h3>
+          <p>Elevate your daily routine with a bathroom that balances luxury with utility. We redesign cramped layouts, incorporate custom vanities and smart fixtures, and bring in calming aesthetics that turn your bath space into a personal retreat — stylish, serene, and built to last. Our designs are informed by lighting, ergonomics, material performance, and water efficiency. Whether it's a master spa suite or a compact guest bath, we deliver exceptional results.</p>
+          <div class="service-tags">
+            <span class="tag">Custom Vanities</span>
+            <span class="tag">Tile &amp; Stone</span>
+            <span class="tag">Lighting</span>
+            <span class="tag">Water Efficiency</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="service-row fade-up">
+        <div class="service-num">04</div>
+        <div class="service-content">
+          <h3>Full Home Remodels</h3>
+          <p>When your home needs a comprehensive transformation, we guide you through it all — from space planning to finishes. Our holistic remodels honor your home's history while enhancing it for the future, ensuring continuity, comfort, and modern value throughout. We evaluate structure, flow, zoning, and energy efficiency, recommending thoughtful upgrades that maximize return on investment. Clear phasing, cost control, and creative problem solving make even the most ambitious remodels rewarding.</p>
+          <div class="service-tags">
+            <span class="tag">Space Planning</span>
+            <span class="tag">Structural Review</span>
+            <span class="tag">Energy Efficiency</span>
+            <span class="tag">Full Coordination</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="service-row fade-up">
+        <div class="service-num">05</div>
+        <div class="service-content">
+          <h3>City Permit &amp; Approval</h3>
+          <p>Leave the red tape to us. We coordinate all necessary drawings, documents, and communications with city officials to secure timely permits. Our familiarity with local codes and regulations ensures your project proceeds smoothly and meets every compliance requirement. We assist with zoning research, historical district guidelines, energy reports, Title 24, and plan check revisions. Studio Vision acts as your advocate from submittal to final inspection, saving you time, money, and confusion.</p>
+          <div class="service-tags">
+            <span class="tag">Zoning Research</span>
+            <span class="tag">Title 24</span>
+            <span class="tag">Plan Check</span>
+            <span class="tag">Final Inspection</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- WHY CHOOSE -->
+<section class="section-pad why-bg">
+  <div class="container">
+    <div class="section-label fade-up" style="color:var(--gold);">Our Difference</div>
+    <h2 class="section-title fade-up delay-1">Why Clients Choose Us</h2>
+    <div class="divider" style="background:var(--gold);"></div>
+    <div class="mini-grid">
+      <div class="mini-card fade-up delay-1">
+        <h4>Strong Permit Track Record</h4>
+        <p>A record built on precision and local expertise — we know Irvine city requirements inside and out.</p>
+      </div>
+      <div class="mini-card fade-up delay-2">
+        <h4>On Time, Every Time</h4>
+        <p>We respect your timeline and coordinate every phase to keep your project on schedule.</p>
+      </div>
+      <div class="mini-card fade-up delay-3">
+        <h4>Transparent Communication</h4>
+        <p>We explain every drawing, every decision, and every update — in plain language, not architect-speak.</p>
+      </div>
+      <div class="mini-card fade-up delay-1">
+        <h4>Budget-Conscious Design</h4>
+        <p>Beautiful doesn't have to mean expensive. We design intelligently within your budget without sacrificing quality.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-band">
+  <div class="container fade-up" style="text-align:center;">
+    <h2>Ready to Start Your Project?</h2>
+    <p>Contact us today for a consultation — let's bring your vision to life.</p>
+    <a href="contact.html" class="btn-dark">Request a Consultation</a>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo"><img src="Logo.png" alt="Studio Vision"></div>
+  <div class="footer-gold-line"></div>
+  <nav><ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="services.html">Services</a></li>
+    <li><a href="projects.html">Projects</a></li>
+    <li><a href="testimonials.html">Testimonials</a></li>
+    <li><a href="designer.html">Designer</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul></nav>
+  <p class="copy">© 2025 Studio Vision | Residential Architecture | Irvine, CA</p>
+</footer>
+
+<script src="main.js"></script>
+</body>
+</html>

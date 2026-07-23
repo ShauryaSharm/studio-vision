@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Projects | Studio Vision</title>
+  <meta name="description" content="A portfolio of Studio Vision residential architecture projects in Irvine, CA — custom homes, remodels, additions, and renovations."/>
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="Logo.png" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Raleway:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* ── PROJECTS GRID (overview) ── */
+    .proj-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 2rem; margin-top: 3rem;
+    }
+    .proj-card { text-decoration: none; color: inherit; display: block; transition: transform 0.3s; }
+    .proj-card:hover { transform: translateY(-5px); }
+
+    /* 2x2 collage: 3 photos + a darkened "+N more" tile */
+    .proj-collage {
+      display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;
+      gap: 4px; aspect-ratio: 1; overflow: hidden;
+      border: 1px solid var(--border-light);
+      transition: box-shadow 0.3s;
+    }
+    .proj-card:hover .proj-collage { box-shadow: 0 12px 50px rgba(0,0,0,0.18); }
+    /* Single-photo projects fill the square with one image instead of a 2x2 grid */
+    .proj-collage.single { grid-template-columns: 1fr; grid-template-rows: 1fr; }
+    .proj-collage img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .proj-more { position: relative; }
+    .proj-more img { filter: brightness(0.35); }
+    .proj-more span {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      font-family: var(--serif); font-size: 2rem; font-weight: 300; color: var(--gold-light);
+    }
+    .proj-meta { padding: 1.1rem 0.2rem 0; }
+    .proj-meta h3 { font-family: var(--serif); font-size: 1.35rem; font-weight: 400; }
+    .proj-meta p {
+      font-size: 0.68rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--gold); margin-top: 0.25rem;
+    }
+
+    /* ── PROJECT DETAIL (gallery) ── */
+    #project-detail { display: none; }
+    .back-btn {
+      display: inline-flex; align-items: center; gap: 0.6rem;
+      background: none; border: 1px solid var(--border-light); border-radius: 2px;
+      padding: 0.7rem 1.4rem; cursor: pointer;
+      font-family: var(--sans); font-size: 0.72rem; font-weight: 700;
+      letter-spacing: 0.12em; text-transform: uppercase; color: var(--black);
+      transition: border-color 0.25s, color 0.25s; margin-bottom: 2.5rem;
+    }
+    .back-btn:hover { border-color: var(--gold); color: var(--gold); }
+    .back-btn .arrow { font-size: 1.1rem; line-height: 1; }
+    .detail-photos {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.5rem; margin-top: 2.5rem;
+    }
+    .detail-photos img {
+      width: 100%; height: 280px; object-fit: cover; display: block;
+      border: 1px solid var(--border-light);
+      animation: photo-in 0.5s ease both;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .detail-photos img:hover { transform: translateY(-4px); box-shadow: 0 10px 40px rgba(0,0,0,0.15); }
+    @keyframes photo-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+    @media (prefers-reduced-motion: reduce) { .detail-photos img { animation: none; } }
+
+    /* ── CATEGORY FILTER ── */
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 2rem; }
+    .filter-btn {
+      background: none; border: 1px solid var(--border-light); border-radius: 2px;
+      padding: 0.45rem 1.1rem; cursor: pointer; font-family: var(--sans);
+      font-size: 0.66rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--gray-text); transition: border-color 0.25s, color 0.25s, background 0.25s;
+    }
+    .filter-btn:hover { border-color: var(--gold); color: var(--gold); }
+    .filter-btn.active { background: var(--gold); border-color: var(--gold); color: var(--black); }
+
+    /* ── LIGHTBOX ── */
+    #lightbox {
+      display: none; position: fixed; inset: 0; z-index: 5000;
+      background: rgba(11,11,11,0.95); align-items: center; justify-content: center;
+    }
+    #lightbox.open { display: flex; }
+    #lightbox img { max-width: 88vw; max-height: 82vh; object-fit: contain; border: 1px solid rgba(198,152,42,0.3); }
+    .lb-btn {
+      position: absolute; background: none; border: none; cursor: pointer;
+      color: rgba(255,255,255,0.7); font-size: 2rem; line-height: 1; padding: 1rem;
+      transition: color 0.2s;
+    }
+    .lb-btn:hover { color: var(--gold); }
+    #lb-close { top: 1rem; right: 1.5rem; }
+    #lb-prev { left: 0.5rem; top: 50%; transform: translateY(-50%); }
+    #lb-next { right: 0.5rem; top: 50%; transform: translateY(-50%); }
+    .lb-info {
+      position: absolute; bottom: 1.2rem; left: 0; right: 0; text-align: center;
+      font-size: 0.72rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;
+      color: rgba(255,255,255,0.65);
+    }
+    .lb-info .lb-caption { color: var(--gold-light); display: block; margin-top: 0.3rem; text-transform: none; letter-spacing: 0.04em; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+
+<header id="site-header">
+  <div class="logo"><img src="Logo.png" alt="Studio Vision"></div>
+  <nav><ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="services.html">Services</a></li>
+    <li><a href="projects.html" class="active">Projects</a></li>
+    <li><a href="testimonials.html">Testimonials</a></li>
+    <li><a href="designer.html" class="nav-designer">Designer</a></li>
+    <li><a href="contact.html" class="nav-cta">Contact</a></li>
+  </ul></nav>
+  <button class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+
+<div class="page-hero" style="background: linear-gradient(to right, rgba(11,11,11,0.85) 50%, rgba(11,11,11,0.45)), url('photos/hero/projects.jpg') center top/cover no-repeat;">
+  <div>
+    <div class="page-eyebrow">Our Work</div>
+    <h1>Previous Projects</h1>
+  </div>
+</div>
+
+<section class="section-pad">
+  <div class="container">
+
+    <!-- GRID VIEW: one square per project, filled by the script below -->
+    <div id="projects-grid">
+      <div class="section-label fade-up">Portfolio</div>
+      <h2 class="section-title fade-up delay-1">Selected Residential Work</h2>
+      <div class="divider"></div>
+      <p class="section-intro fade-up delay-2">A look at homes we've designed, remodeled, and expanded across Irvine and Orange County. Click any project to view its full photo set.</p>
+      <div class="filter-bar" id="filter-bar"></div>
+      <div class="proj-grid" id="proj-grid"></div>
+    </div>
+
+    <!-- DETAIL VIEW: full photo gallery for one project, hidden until a square is clicked -->
+    <div id="project-detail">
+      <button class="back-btn" id="back-btn"><span class="arrow">&#8592;</span> All Projects</button>
+      <div class="section-label" id="detail-category"></div>
+      <h2 class="section-title" id="detail-title"></h2>
+      <div class="divider"></div>
+      <p class="section-intro" id="detail-desc"></p>
+      <div class="detail-photos" id="detail-photos"></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- LIGHTBOX: full-screen photo viewer, shared by all galleries -->
+<div id="lightbox" role="dialog" aria-label="Photo viewer">
+  <button class="lb-btn" id="lb-close" aria-label="Close">&#10005;</button>
+  <button class="lb-btn" id="lb-prev" aria-label="Previous photo">&#8592;</button>
+  <img id="lb-img" src="" alt="">
+  <button class="lb-btn" id="lb-next" aria-label="Next photo">&#8594;</button>
+  <div class="lb-info"><span id="lb-count"></span><span class="lb-caption" id="lb-caption"></span></div>
+</div>
+
+<footer>
+  <div class="footer-logo"><img src="Logo.png" alt="Studio Vision"></div>
+  <div class="footer-gold-line"></div>
+  <nav><ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="services.html">Services</a></li>
+    <li><a href="projects.html">Projects</a></li>
+    <li><a href="testimonials.html">Testimonials</a></li>
+    <li><a href="designer.html">Designer</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul></nav>
+  <p class="copy">© 2025 Studio Vision | Residential Architecture | Irvine, CA</p>
+</footer>
+
+<script>
+/* ══════════════════════════════════════════════════════════════
+   PROJECT DATA — this is the ONLY part to edit when adding the
+   architect's real photos.
+
+   For each project:
+     title    — project name shown on the card and gallery
+     category — small gold label (e.g. "Custom Home")
+     desc     — one-sentence intro shown above the gallery
+     photos   — array of image paths, first 3 appear on the card,
+                4th becomes the darkened "+N" tile
+
+   To use real photos: put them in a folder (e.g. photos/hillside/)
+   and list them, e.g.
+     photos: ['photos/hillside/1.jpg', 'photos/hillside/2.jpg', ...]
+   ══════════════════════════════════════════════════════════════ */
+
+const PROJECTS = [
+  { title: 'Two-Tone Kitchen Remodel', category: 'Kitchen Remodel',       desc: 'A dated, dark kitchen reimagined with two-tone cabinetry — white shaker uppers, charcoal-gray lowers — quartz counters, and a waterfall island.', photos: [
+    { src: 'photos/shalini-kitchen/1.jpg', caption: 'The finished kitchen, styled for the holidays — white shaker cabinets, quartz counters, and a hex-tile backsplash.' },
+    { src: 'photos/shalini-kitchen/2.jpg', caption: 'Before: the original dark wood cabinetry and granite counters.' },
+    { src: 'photos/shalini-kitchen/3.jpg', caption: 'Before: the original cooktop and granite backsplash.' },
+    { src: 'photos/shalini-kitchen/4.jpg', caption: 'Demolition — walls opened up and stripped to the studs.' },
+    { src: 'photos/shalini-kitchen/5.jpg', caption: 'The room primed and empty, awaiting cabinetry.' },
+    { src: 'photos/shalini-kitchen/6.jpg', caption: 'New cabinet boxes staged for installation.' },
+    { src: 'photos/shalini-kitchen/7.jpg', caption: 'The adjoining built-in nook taking shape.' },
+    { src: 'photos/shalini-kitchen/8.jpg', caption: 'Cabinets going in — white uppers and charcoal-gray lowers.' },
+    { src: 'photos/shalini-kitchen/9.jpg', caption: 'Quartz countertops installed.' },
+    { src: 'photos/shalini-kitchen/10.jpg', caption: 'The finished kitchen, complete with a waterfall island and gold hardware.' },
+  ] },
+  { title: 'Exterior Renovation & Room Addition', category: 'Renovation', desc: 'A full re-roof, restucco, and room addition that refreshed the entire home exterior.', photos: [
+    { src: 'photos/aprilla-exterior-addition/1.jpg', caption: 'The completed exterior at golden hour — new stucco, roofing, and landscaping.' },
+    { src: 'photos/aprilla-exterior-addition/2.jpg', caption: 'Before: reroofing and siding removal underway.' },
+    { src: 'photos/aprilla-exterior-addition/3.jpg', caption: 'Mid-renovation: the new scratch-coat stucco base going up.' },
+    { src: 'photos/aprilla-exterior-addition/4.jpg', caption: 'A closer look at the scratch-coat stage, with the crew hoisting materials up to the scaffold.' },
+    { src: 'photos/aprilla-exterior-addition/5.jpg', caption: 'The smooth gray primer coat, ready for the finish color.' },
+    { src: 'photos/aprilla-exterior-addition/6.jpg', caption: 'The gold finish coat going on, with the crew at work.' },
+    { src: 'photos/aprilla-exterior-addition/7.jpg', caption: 'The nearly-finished exterior at golden hour.' },
+    { src: 'photos/aprilla-exterior-addition/8.jpg', caption: 'A finished detail view of the side entrance and landscaping.' },
+    { src: 'photos/aprilla-exterior-addition/9.jpg', caption: 'The completed home from the driveway at sunset.' },
+  ] },
+  { title: 'Whole-Home Flip — Malibu', category: 'Whole-Home Remodel',    desc: 'Proof that a luxurious feel doesn’t require extravagant spending — thoughtful design and clever choices instead.', photos: [
+    { src: 'photos/malibu-flip/1.jpg', caption: 'The entry staircase, before and after — a curved wall of paneling replaces the original wood balustrade.' },
+    { src: 'photos/malibu-flip/2.jpg', caption: 'The kitchen, before and after — subway tile, open shelving, and a bright new window seat replace the dated original.' },
+  ] },
+  { title: 'Primary Bathroom Remodel', category: 'Bathroom Remodel',      desc: 'A dated bathroom transformed into a navy double-vanity retreat with custom cabinetry.', photos: [
+    { src: 'photos/aprilla-bathroom/1.jpg', caption: 'The finished double-vanity bathroom, with navy shaker cabinetry, brass hardware, and a hex-tile accent.' },
+    { src: 'photos/aprilla-bathroom/2.jpg', caption: 'A wide view of the completed double vanity and walk-in shower.' },
+    { src: 'photos/aprilla-bathroom/3.jpg', caption: 'Celebrating the finished space.' },
+    { src: 'photos/aprilla-bathroom/4.jpg', caption: 'Another look at the completed space.' },
+    { src: 'photos/aprilla-bathroom/5.jpg', caption: 'A relaxed moment in the newly finished bathroom.' },
+  ] },
+  { title: 'Upstairs Family Room Addition', category: 'Room Addition',    desc: 'A new upstairs family room, framed from scratch and finished with bold custom feature walls.', photos: [
+    { src: 'photos/aprilla-upstairs/1.jpg', caption: 'The finished family room — a gray feature wall framing a gold-and-silver sunburst metal art installation.' },
+    { src: 'photos/aprilla-upstairs/2.jpg', caption: 'A cozy corner of the room, with a hand-painted birch-tree feature wall and a sculptural pendant light.' },
+    { src: 'photos/aprilla-upstairs/3.jpg', caption: 'Another view of the birch-tree feature wall and layered, textured seating.' },
+    { src: 'photos/aprilla-upstairs/4.jpg', caption: 'During construction: the room framed in raw studs with the exterior wall wrapped.' },
+    { src: 'photos/aprilla-upstairs/5.jpg', caption: 'Mid-build framing detail before insulation and drywall.' },
+    { src: 'photos/aprilla-upstairs/6.jpg', caption: 'Interior wall framing and rough-in, mid-construction.' },
+  ] },
+  { title: 'Whole-Home Flip — Corona del Mar', category: 'Whole-Home Remodel', desc: 'A coastal-modern remodel blending relaxed beach charm with clean, contemporary lines.', photos: [
+    { src: 'photos/cdm-flip/1.jpg', caption: 'The finished bathroom, with a curved wood-framed mirror and glass shower enclosure.' },
+    { src: 'photos/cdm-flip/2.jpg', caption: 'The primary bedroom, styled with a tufted blush headboard and warm wood accents.' },
+  ] },
+  { title: 'White & Gold Kitchen Remodel', category: 'Kitchen Remodel',   desc: 'A white-and-gold palette creates a luxurious, elegant look throughout this kitchen remodel.', photos: [
+    { src: 'photos/hemingway-kitchen/1.jpg', caption: 'White shaker cabinetry with a geometric marble-and-gold mosaic backsplash.' },
+    { src: 'photos/hemingway-kitchen/2.jpg', caption: 'A closer look at the backsplash, pot filler, and induction cooktop.' },
+    { src: 'photos/hemingway-kitchen/3.jpg', caption: 'The finished kitchen, with new wide-plank flooring and stainless appliances.' },
+  ] },
+  { title: 'Guest Bathroom Remodel', category: 'Bathroom Remodel',        desc: 'A full gut renovation into a modern walk-in shower with frameless glass.', photos: [
+    { src: 'photos/sona-bathroom/1.jpg', caption: 'The finished walk-in shower with frameless glass and marble-look tile.' },
+    { src: 'photos/sona-bathroom/2.jpg', caption: 'Before: the original bathroom.' },
+    { src: 'photos/sona-bathroom/3.jpg', caption: 'Demolition — stripped to the studs and insulation.' },
+    { src: 'photos/sona-bathroom/4.jpg', caption: 'Picking out finishes and tile samples.' },
+    { src: 'photos/sona-bathroom/5.jpg', caption: 'The completed bathroom, ready to use.' },
+  ] },
+  { title: 'Fern Canyon Room Addition', category: 'Room Addition',        desc: 'A ground-up room addition that added valuable new living space to the home.', photos: [
+    { src: 'photos/fern-canyon-room-addition/1.jpg', caption: 'On site during the exterior build-out.' },
+    { src: 'photos/fern-canyon-room-addition/2.jpg', caption: 'One of the new rooms, framed and ready for drywall.' },
+    { src: 'photos/fern-canyon-room-addition/3.jpg', caption: 'A view down the new hallway.' },
+    { src: 'photos/fern-canyon-room-addition/4.jpg', caption: 'The vaulted loft space taking shape.' },
+    { src: 'photos/fern-canyon-room-addition/5.jpg', caption: 'Another look at the new loft space.' },
+    { src: 'photos/fern-canyon-room-addition/6.jpg', caption: 'A corner of the vaulted loft, mid-construction.' },
+    { src: 'photos/fern-canyon-room-addition/7.jpg', caption: 'A corner of the new addition, mid-construction.' },
+  ] },
+  { title: 'Spa Bathroom Remodel', category: 'Bathroom Remodel',          desc: 'A compact bathroom transformed into a spa-like retreat with quality craftsmanship and exquisite detail.', photos: [
+    { src: 'photos/brookside-bath/1.jpg', caption: 'The finished shower and toilet area, with a hexagon-tile accent strip.' },
+    { src: 'photos/brookside-bath/2.jpg', caption: 'The vessel-sink vanity, finished with a round mirror and wave-textured tile.' },
+  ] },
+  { title: 'Espresso Kitchen Remodel', category: 'Kitchen Remodel',       desc: 'Rich brown shaker-style cabinetry takes center stage in this timeless, versatile kitchen remodel.', photos: [
+    { src: 'photos/elm-kitchen/1.jpg', caption: 'Before: the original light wood cabinetry and dark granite counters.' },
+    { src: 'photos/elm-kitchen/2.jpg', caption: 'After: rich espresso shaker cabinets and new wood flooring.' },
+  ] },
+  { title: 'Walk-In Shower Remodel', category: 'Bathroom Remodel',        desc: 'A full bathroom gut-and-rebuild, from water-damage repair to a finished walk-in shower.', photos: [
+    { src: 'photos/shraddha/1.jpg', caption: 'The finished shower, with marble-look tile and a dark hex mosaic accent.' },
+    { src: 'photos/shraddha/2.jpg', caption: 'Before: the original bathroom.' },
+    { src: 'photos/shraddha/3.jpg', caption: 'Demolition down to the studs and insulation.' },
+    { src: 'photos/shraddha/4.jpg', caption: 'Waterproofing the new shower pan and curb.' },
+    { src: 'photos/shraddha/5.jpg', caption: 'New floor tile going in.' },
+    { src: 'photos/shraddha/6.jpg', caption: 'The completed walk-in shower.' },
+    { src: 'photos/shraddha/7.jpg', caption: 'The finished vanity area.' },
+  ] },
+  { title: 'All-White Bathroom Remodel', category: 'Bathroom Remodel',    desc: 'A dated bathroom transformed into a serene, all-white sanctuary.', photos: [
+    { src: 'photos/hemingway-bath/1.jpg', caption: 'Before: the original tan tub-and-shower combo.' },
+    { src: 'photos/hemingway-bath/2.jpg', caption: 'After: a frameless glass shower with marble-look tile and a herringbone accent.' },
+  ] },
+  { title: 'New Construction — Newport Beach', category: 'Custom Home',   desc: 'A design visualization for a new-construction primary bathroom at a Newport Beach property.', photos: [
+    { src: 'photos/anita-newport/1.jpg', caption: 'Design rendering of the primary bathroom — a freestanding tub, dual vanities, and full marble-look surround.' },
+  ] },
+];
+
+/* Photos may be plain path strings or { src, caption } objects — normalize to objects */
+const pic = (p) => typeof p === 'string' ? { src: p, caption: '' } : p;
+
+/* ── Render the grid of project squares (optionally filtered by category) ── */
+const grid = document.getElementById('proj-grid');
+function renderGrid(category) {
+  grid.innerHTML = '';
+  PROJECTS.forEach((p, i) => {
+    if (category && p.category !== category) return;
+    const ph = p.photos.map(pic);
+    let collage;
+    if (ph.length === 1) {
+      // Single-photo project (e.g. a design rendering): one full-bleed image, no 2x2 grid
+      collage = '<div class="proj-collage single"><img src="' + ph[0].src + '" alt="' + p.title + '" loading="lazy"></div>';
+    } else {
+      // Projects may have 2–3 photos — wrap around instead of assuming a minimum of 4
+      const at = (idx) => ph[idx % ph.length];
+      const remaining = ph.length - 4; // 3 shown clear + 1 as the darkened tile
+      // If there's nothing beyond the 4 shown, render a normal 4th photo instead of "+0"
+      const tile = remaining > 0
+        ? '<div class="proj-more"><img src="' + at(3).src + '" alt="" loading="lazy"><span>+' + remaining + '</span></div>'
+        : '<img src="' + at(3).src + '" alt="' + p.title + ' photo 4" loading="lazy">';
+      collage =
+        '<div class="proj-collage">' +
+          '<img src="' + at(0).src + '" alt="' + p.title + ' photo 1" loading="lazy">' +
+          '<img src="' + at(1).src + '" alt="' + p.title + ' photo 2" loading="lazy">' +
+          '<img src="' + at(2).src + '" alt="' + p.title + ' photo 3" loading="lazy">' + tile +
+        '</div>';
+    }
+    const card = document.createElement('a');
+    card.className = 'proj-card';
+    card.href = '#project-' + i;
+    card.innerHTML = collage +
+      '<div class="proj-meta"><h3>' + p.title + '</h3><p>' + p.category + '</p></div>';
+    grid.appendChild(card);
+  });
+}
+renderGrid('');
+
+/* ── Category filter pills, built from the categories in PROJECTS ── */
+const filterBar = document.getElementById('filter-bar');
+['', ...new Set(PROJECTS.map(p => p.category))].forEach(cat => {
+  const b = document.createElement('button');
+  b.className = 'filter-btn' + (cat === '' ? ' active' : '');
+  b.textContent = cat || 'All';
+  b.addEventListener('click', () => {
+    filterBar.querySelectorAll('.filter-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    renderGrid(cat);
+  });
+  filterBar.appendChild(b);
+});
+
+/* ── Hash routing: #project-N shows that gallery, anything else shows the grid ── */
+const gridView   = document.getElementById('projects-grid');
+const detailView = document.getElementById('project-detail');
+
+let currentProject = null;
+function render() {
+  const m = location.hash.match(/^#project-(\d+)$/);
+  const p = m && PROJECTS[Number(m[1])];
+  currentProject = p || null;
+  if (p) {
+    document.title = p.title + ' | Studio Vision';
+    document.getElementById('detail-category').textContent = p.category;
+    document.getElementById('detail-title').textContent = p.title;
+    document.getElementById('detail-desc').textContent = p.desc;
+    document.getElementById('detail-photos').innerHTML = p.photos.map(pic)
+      .map((ph, i) => '<img src="' + ph.src + '" alt="' + (ph.caption || p.title + ' photo ' + (i + 1)) + '" loading="lazy" data-index="' + i + '" style="cursor:zoom-in; animation-delay:' + Math.min(i * 60, 600) + 'ms">')
+      .join('');
+    gridView.style.display = 'none';
+    detailView.style.display = 'block';
+    window.scrollTo({ top: 0 });
+  } else {
+    document.title = 'Projects | Studio Vision';
+    detailView.style.display = 'none';
+    gridView.style.display = 'block';
+  }
+}
+
+/* ── Lightbox: full-screen viewer with prev/next, counter, captions ── */
+const lb = document.getElementById('lightbox');
+let lbIndex = 0;
+function showPhoto(i) {
+  const ph = currentProject.photos.map(pic);
+  lbIndex = (i + ph.length) % ph.length; // wrap around
+  document.getElementById('lb-img').src = ph[lbIndex].src;
+  document.getElementById('lb-count').textContent = (lbIndex + 1) + ' / ' + ph.length;
+  document.getElementById('lb-caption').textContent = ph[lbIndex].caption;
+}
+document.getElementById('detail-photos').addEventListener('click', e => {
+  if (e.target.tagName === 'IMG' && currentProject) {
+    showPhoto(Number(e.target.dataset.index));
+    lb.classList.add('open');
+  }
+});
+document.getElementById('lb-close').addEventListener('click', () => lb.classList.remove('open'));
+document.getElementById('lb-prev').addEventListener('click', () => showPhoto(lbIndex - 1));
+document.getElementById('lb-next').addEventListener('click', () => showPhoto(lbIndex + 1));
+lb.addEventListener('click', e => { if (e.target === lb) lb.classList.remove('open'); });
+document.addEventListener('keydown', e => {
+  if (!lb.classList.contains('open')) return;
+  if (e.key === 'Escape') lb.classList.remove('open');
+  if (e.key === 'ArrowLeft') showPhoto(lbIndex - 1);
+  if (e.key === 'ArrowRight') showPhoto(lbIndex + 1);
+});
+
+document.getElementById('back-btn').addEventListener('click', () => {
+  // Clear the hash without leaving a "#" entry mess; hashchange fires render()
+  history.pushState('', '', location.pathname);
+  render();
+});
+window.addEventListener('hashchange', render);
+render();
+</script>
+<script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>About | Studio Vision</title>
+  <meta name="description" content="Meet Shalini Sharma and the Studio Vision team — 25 years of residential architecture excellence in Irvine, CA."/>
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="Logo.png" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Raleway:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* ABOUT TWO-COL */
+    .about-lead {
+      font-family: var(--serif); font-size: 1.5rem; font-weight: 300; font-style: italic;
+      color: var(--black); line-height: 1.5; margin-bottom: 2rem; max-width: 700px;
+    }
+    .about-body { font-size: 1rem; color: var(--gray-text); font-weight: 300; line-height: 1.9; max-width: 700px; }
+    .about-body + .about-body { margin-top: 1.2rem; }
+    .about-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start; margin-top: 4rem; }
+    @media (max-width: 768px) { .about-two-col { grid-template-columns: 1fr; gap: 2rem; } }
+
+    /* VALUES */
+    .values-bg { background: var(--off-white); }
+    .values-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(250px,1fr)); gap: 1.5rem; margin-top: 2.5rem; }
+    .value-card {
+      padding: 2rem; background: var(--white);
+      border: 1px solid var(--border-light); border-top: 3px solid transparent;
+      transition: border-top-color 0.3s, box-shadow 0.3s, transform 0.3s;
+    }
+    .value-card:hover { border-top-color: var(--gold); box-shadow: 0 8px 40px rgba(0,0,0,0.08); transform: translateY(-4px); }
+    .value-icon { font-size: 1.8rem; margin-bottom: 1rem; }
+    .value-card h3 { font-family: var(--serif); font-size: 1.25rem; font-weight: 400; margin-bottom: 0.6rem; }
+    .value-card p { font-size: 0.9rem; color: var(--gray-text); font-weight: 300; line-height: 1.8; }
+
+    /* FOUNDER */
+    .founder-strip { background: var(--black); padding: 4rem 3rem; }
+    .founder-strip .container { display: flex; align-items: center; gap: 3rem; flex-wrap: wrap; }
+    .founder-text { flex: 1; min-width: 280px; }
+    .founder-strip .section-label { color: var(--gold); }
+    .founder-strip h2 { font-family: var(--serif); font-size: 2rem; font-weight: 300; color: var(--white); margin-bottom: 1rem; }
+    .founder-strip p { font-size: 0.95rem; color: rgba(255,255,255,0.6); font-weight: 300; line-height: 1.9; }
+    .founder-strip .divider { background: var(--gold); }
+    .founder-img { width: 280px; max-width: 100%; border-radius: 4px; flex-shrink: 0; }
+    .creds-list { list-style: none; margin-top: 1.5rem; }
+    .creds-list li {
+      font-size: 0.85rem; color: rgba(255,255,255,0.6); padding: 0.4rem 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06); display: flex; align-items: center; gap: 0.6rem;
+    }
+    .creds-list li::before { content: '◆'; color: var(--gold); font-size: 0.5rem; }
+    @media (max-width: 768px) { .founder-strip { padding-left: 1.5rem; padding-right: 1.5rem; } }
+
+    /* CTA */
+    .cta-band { background: var(--off-white); padding: 5rem 3rem; text-align: center; }
+    .cta-band h2 { font-family: var(--serif); font-size: clamp(2rem,3.5vw,2.8rem); font-weight: 300; margin-bottom: 0.8rem; }
+    .cta-band p { font-size: 1rem; color: var(--gray-text); margin-bottom: 2rem; font-weight: 300; }
+    @media (max-width: 768px) { .cta-band { padding-left: 1.5rem; padding-right: 1.5rem; } }
+  </style>
+</head>
+<body>
+
+<header id="site-header">
+  <div class="logo"><img src="Logo.png" alt="Studio Vision"></div>
+  <nav><ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="about.html" class="active">About</a></li>
+    <li><a href="services.html">Services</a></li>
+    <li><a href="projects.html">Projects</a></li>
+    <li><a href="testimonials.html">Testimonials</a></li>
+    <li><a href="designer.html" class="nav-designer">Designer</a></li>
+    <li><a href="contact.html" class="nav-cta">Contact</a></li>
+  </ul></nav>
+  <button class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+
+<div class="page-hero" style="background: linear-gradient(to right, rgba(11,11,11,0.85) 50%, rgba(11,11,11,0.45)), url('photos/hero/about.jpg') center/cover no-repeat;">
+  <div>
+    <div class="page-eyebrow">Our Story</div>
+    <h1>Meet Studio Vision</h1>
+  </div>
+</div>
+
+<!-- INTRO -->
+<section class="section-pad">
+  <div class="container">
+    <div class="about-two-col">
+      <div>
+        <div class="section-label fade-up">Founded on Vision</div>
+        <h2 class="section-title fade-up delay-1">25 Years of Visionary Residential Design</h2>
+        <div class="divider"></div>
+        <p class="about-lead fade-up delay-2">"Architecture should inspire and function seamlessly within the rhythm of daily life."</p>
+        <p class="about-body fade-up delay-3">Founded by architect <strong>Shalini Sharma</strong>, Studio Vision was born out of a passion for turning thoughtful design into livable, elegant homes. From modest remodels to full-scale builds, our projects balance clarity with creativity, purpose with beauty.</p>
+      </div>
+      <div>
+        <p class="about-body fade-up delay-1" style="margin-top:2.5rem;">We design for real people with real lives. Our studio embraces simplicity, natural light, and timeless materials — crafting homes that feel grounded, yet forward-looking. We don't follow trends; we create enduring spaces that evolve with you.</p>
+        <p class="about-body fade-up delay-2" style="margin-top:1.2rem;">When you choose Studio Vision, you're not just hiring an architect — you're gaining a trusted guide. We're proud to collaborate closely with clients, builders, and city planners to ensure every project is handled with precision and care.</p>
+        <p class="about-body fade-up delay-3" style="margin-top:1.2rem;">Our greatest success comes from long-term client relationships. Many homeowners return for new projects or refer friends and family. We see that trust as the highest compliment — and the strongest foundation to build on.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VALUES -->
+<section class="section-pad values-bg">
+  <div class="container">
+    <div class="section-label fade-up">What We Stand For</div>
+    <h2 class="section-title fade-up delay-1">Our Core Values</h2>
+    <div class="divider"></div>
+    <div class="values-grid">
+      <div class="value-card fade-up delay-1">
+        <div class="value-icon">✦</div>
+        <h3>Design Excellence</h3>
+        <p>Every project is an opportunity to create something lasting. We hold ourselves to the highest standard in both aesthetics and execution.</p>
+      </div>
+      <div class="value-card fade-up delay-2">
+        <div class="value-icon">✦</div>
+        <h3>Client Partnership</h3>
+        <p>We listen deeply, respond quickly, and stay flexible. Your vision is the compass for everything we design.</p>
+      </div>
+      <div class="value-card fade-up delay-3">
+        <div class="value-icon">✦</div>
+        <h3>Sustainability</h3>
+        <p>Great design serves its inhabitants and supports the surrounding environment — passive energy, sustainable materials, and climate-conscious thinking.</p>
+      </div>
+      <div class="value-card fade-up delay-1">
+        <div class="value-icon">✦</div>
+        <h3>Collaborative Culture</h3>
+        <p>Our studio culture is curious and detail-obsessed. Every project is a partnership — between architect, client, and context.</p>
+      </div>
+      <div class="value-card fade-up delay-2">
+        <div class="value-icon">✦</div>
+        <h3>Community Roots</h3>
+        <p>We know Irvine inside and out — local codes, climate, and construction norms. This knowledge saves time and protects your investment.</p>
+      </div>
+      <div class="value-card fade-up delay-3">
+        <div class="value-icon">✦</div>
+        <h3>Proven Track Record</h3>
+        <p>Our work has been featured in local showcases and trusted by builders across Irvine — from modest remodels to award-worthy builds.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOUNDER -->
+<div class="founder-strip">
+  <div class="container">
+    <img class="founder-img fade-up" src="photos/hero/shalini-portrait.jpg" alt="Shalini Sharma, founder of Studio Vision">
+    <div class="founder-text fade-up">
+      <div class="section-label">The Architect</div>
+      <h2>Shalini Sharma</h2>
+      <div class="divider"></div>
+      <p>Shalini brings over 25 years of hands-on experience and a sensitivity to design that is equally technical and artistic. Her work has helped hundreds of families create homes they love — spaces that are functional, beautiful, and built to last.</p>
+      <ul class="creds-list">
+        <li>Bachelor of Architecture — Pillais College of Architecture (Honors)</li>
+        <li>25+ years residential architecture experience</li>
+        <li>Expert in Irvine CA permitting &amp; city approval</li>
+        <li>Specialization in custom homes, additions &amp; full remodels</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- CTA -->
+<section class="cta-band">
+  <div class="container fade-up" style="text-align:center;">
+    <div class="section-label" style="justify-content:center;">Work With Us</div>
+    <h2>Ready to Begin Your Project?</h2>
+    <p>Let's create something beautiful together. Reach out to schedule your first consultation.</p>
+    <a href="contact.html" class="btn-dark">Get in Touch</a>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo"><img src="Logo.png" alt="Studio Vision"></div>
+  <div class="footer-gold-line"></div>
+  <nav><ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="services.html">Services</a></li>
+    <li><a href="projects.html">Projects</a></li>
+    <li><a href="testimonials.html">Testimonials</a></li>
+    <li><a href="designer.html">Designer</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul></nav>
+  <p class="copy">© 2025 Studio Vision | Residential Architecture | Irvine, CA</p>
+</footer>
+
+<script src="main.js"></script>
+</body>
+</html>

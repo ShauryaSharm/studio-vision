@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Testimonials | Studio Vision</title>
+  <meta name="description" content="Read what Studio Vision clients say — 5-star reviews from Irvine homeowners on room additions, remodels, and kitchen renovations."/>
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="Logo.png" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Raleway:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* STATS STRIP */
+    .stats-strip { background: var(--black); padding: 2.5rem 3rem; display: flex; justify-content: center; gap: 4rem; flex-wrap: wrap; }
+    .stat-item { text-align: center; }
+    .stat-num { font-family: var(--serif); font-size: 2.4rem; font-weight: 300; color: var(--gold); line-height: 1; }
+    .stat-label { font-size: 0.65rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.45); margin-top: 0.3rem; }
+    @media (max-width: 768px) { .stats-strip { padding-left: 1.5rem; padding-right: 1.5rem; gap: 2rem; } }
+
+    /* FEATURED QUOTE */
+    .featured-quote { background: var(--black); padding: 5rem 3rem; text-align: center; }
+    .big-quote-mark { font-family: var(--serif); font-size: 6rem; color: rgba(198,152,42,0.15); line-height: 0.5; margin-bottom: 1rem; }
+    .featured-quote blockquote { font-family: var(--serif); font-size: clamp(1.4rem,2.5vw,2rem); font-weight: 300; font-style: italic; color: var(--white); max-width: 820px; margin: 0 auto 1.5rem; line-height: 1.55; }
+    .featured-quote cite { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gold); }
+    @media (max-width: 768px) { .featured-quote { padding-left: 1.5rem; padding-right: 1.5rem; } }
+
+    /* TESTIMONIALS GRID */
+    .testimonials-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(320px,1fr)); gap: 1.5rem; margin-top: 0; }
+    .testimonial-card {
+      background: var(--white); border: 1px solid var(--border-light);
+      padding: 2rem; position: relative; transition: box-shadow 0.3s, transform 0.3s;
+    }
+    .testimonial-card:hover { box-shadow: 0 12px 48px rgba(0,0,0,0.1); transform: translateY(-4px); }
+    .testimonial-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--gold-pale); transition: background 0.3s; }
+    .testimonial-card:hover::before { background: var(--gold); }
+    .stars { color: var(--gold); font-size: 0.9rem; letter-spacing: 0.1em; margin-bottom: 1rem; }
+    .quote-text { font-family: var(--serif); font-size: 1.05rem; font-weight: 300; font-style: italic; color: #333; line-height: 1.75; margin-bottom: 1.5rem; }
+    .quote-text .extra { display: none; }
+    .client-name { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--black); }
+    .toggle-btn { background: none; border: none; color: var(--gold); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; cursor: pointer; padding: 0; margin-top: 0.5rem; font-family: var(--sans); }
+    .toggle-btn:hover { color: var(--gold-light); }
+
+    /* CTA */
+    .cta-band { background: var(--off-white); padding: 5rem 3rem; text-align: center; }
+    .cta-band h2 { font-family: var(--serif); font-size: clamp(2rem,3.5vw,2.8rem); font-weight: 300; margin-bottom: 0.8rem; }
+    .cta-band p { font-size: 1rem; color: var(--gray-text); margin-bottom: 2rem; font-weight: 300; }
+    @media (max-width: 768px) { .cta-band { padding-left: 1.5rem; padding-right: 1.5rem; } }
+  </style>
+</head>
+<body>
+
+<header id="site-header">
+  <div class="logo"><img src="Logo.png" alt="Studio Vision"></div>
+  <nav><ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="services.html">Services</a></li>
+    <li><a href="projects.html">Projects</a></li>
+    <li><a href="testimonials.html" class="active">Testimonials</a></li>
+    <li><a href="designer.html" class="nav-designer">Designer</a></li>
+    <li><a href="contact.html" class="nav-cta">Contact</a></li>
+  </ul></nav>
+  <button class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+
+<div class="page-hero" style="background: linear-gradient(to right, rgba(11,11,11,0.85) 50%, rgba(11,11,11,0.45)), url('photos/hero/testimonials.jpg') center/cover no-repeat;">
+  <div>
+    <div class="page-eyebrow">Client Stories</div>
+    <h1>Testimonials</h1>
+  </div>
+</div>
+
+<!-- STATS STRIP -->
+<div class="stats-strip">
+  <div class="stat-item"><div class="stat-num">13+</div><div class="stat-label">5-Star Reviews</div></div>
+  <div class="stat-item"><div class="stat-num">5.0</div><div class="stat-label">Average Rating</div></div>
+  <div class="stat-item"><div class="stat-num">100%</div><div class="stat-label">Would Recommend</div></div>
+</div>
+
+<!-- FEATURED QUOTE -->
+<div class="featured-quote">
+  <div class="big-quote-mark">"</div>
+  <blockquote>Nothing but 5 Stars all the way. She's been extremely patient and helpful in explaining the drawings, updates, and even recommending the right people — keeping our budget in mind.</blockquote>
+  <cite>— Vivek Arya, Home Renovation Client</cite>
+</div>
+
+<!-- TESTIMONIALS GRID -->
+<section class="section-pad">
+  <div class="container">
+    <div class="section-label fade-up">What Our Clients Say</div>
+    <h2 class="section-title fade-up delay-1">Rated 5 Stars<br>by Every Client</h2>
+    <div class="divider"></div>
+    <div class="testimonials-grid" id="testimonials-grid">
+
+      <div class="testimonial-card fade-up delay-1">
+        <div class="stars">★★★★★</div>
+        <p class="quote-text">For my room addition project, I was looking for someone who can help with the architecture plans and get city approvals. Shalini was very creative in providing different design options and got approval from the city. The plan has added 350 sq ft room in front part of my home with new raised foundation and roof. A complex task made easy by help of Studio Vision. Thank you!</p>
+        <div class="client-name">Yashpal Vakharia</div>
+      </div>
+
+      <div class="testimonial-card fade-up delay-2">
+        <div class="stars">★★★★★</div>
+        <p class="quote-text">Thank you Studio Vision for my garage remodeling. Couldn't believe the transformation. I am highly satisfied with the turnaround time, cost &amp; quality of work.</p>
+        <div class="client-name">Bhawna Bhardia</div>
+      </div>
+
+      <div class="testimonial-card fade-up delay-3">
+        <div class="stars">★★★★★</div>
+        <p class="quote-text">Great Design for room addition and a pleasure to work with. The new space blends effortlessly with the original structure, almost as if it had always been a part of it.<span class="extra"> Strategically placed windows flood the space with an abundance of natural light, creating a warm and inviting ambiance. Our room addition design has exceeded our expectations, and we couldn't be happier with the final result. We wholeheartedly recommend Studio Vision.</span></p>
+        <button class="toggle-btn">Read more</button>
+        <div class="client-name" style="margin-top:1rem;">Sophie Chang</div>
+      </div>
+
+      <div class="testimonial-card fade-up delay-1">
+        <div class="stars">★★★★★</div>
+        <p class="quote-text">It was a pleasure to work with Studio Vision for room addition in our house. She was very organized with all her planning. We are very impressed with her observation and knowledge about design details.</p>
+        <div class="client-name">Jigisha Patel</div>
+      </div>
+
+      <div class="testimonial-card fade-up delay-2">
+        <div class="stars">★★★★★</div>
+        <p class="quote-text">Shalini provided us with multiple architectural design options. She's been extremely patient and helpful in explaining the drawings and even recommending the right people for the work, keeping our budget in mind.<span class="extra"> She has gone out of her way to help us with the city communications and got our designs approved well in time!! Nothing but 5 Stars all the way!!!</span></p>
+        <button class="toggle-btn">Read more</button>
+        <div class="client-name" style="margin-top:1rem;">Vivek Arya</div>
+      </div>
+
+      <div class="testimonial-card fade-up delay-3">
+        <div class="stars">★★★★★</div>
+        <p class="quote-text">Shalini's creativity and attention to detail were evident from the very beginning. She helped us with the perfect color combination of backsplash which elevated the look of the kitchen and transformed it into an elegant space.<span class="extra"> What sets Shalini apart is her ability to combine aesthetics with functionality. The choices she made for colors, materials, and fixtures were not only visually appealing but also functional and easy to maintain.</span></p>
+        <button class="toggle-btn">Read more</button>
+        <div class="client-name" style="margin-top:1rem;">Pallavi Mote</div>
+      </div>
+
+      <div class="testimonial-card fade-up delay-1">
+        <div class="stars">★★★★★</div>
+        <p class="quote-text">Shalini is easy to work with, approachable and accommodating with any of our requests. She has a great style and keen sense of identifying clients' needs. In the end, the overall work was wonderful and our bathroom looks fantastic. It's an A+.</p>
+        <div class="client-name">Sona Vs</div>
+      </div>
+
+      <div class="testimonial-card fade-up delay-2">
+        <div class="stars">★★★★★</div>
+        <p class="quote-text">She is a wonderful person to work with. I highly recommend her. Extremely professional and helpful and most importantly understands the clients needs.</p>
+        <div class="client-name">Shami Shah</div>
+      </div>
+
+      <div class="testimonial-card fade-up delay-3">
+        <div class="stars">★★★★★</div>
+        <p class="quote-text">Shalini has a fantastic eye for design &amp; is incredibly detail oriented. She took our small dingy looking bathroom &amp; delivered stunning results that exceeded our expectations. A picture speaks a thousand words.</p>
+        <div class="client-name">Shraddha Khandelwal</div>
+      </div>
+
+      <div class="testimonial-card fade-up delay-1">
+        <div class="stars">★★★★★</div>
+        <p class="quote-text">We're thrilled with our new backyard design which turned out perfect for relaxing. The layout is functional, entertaining, and enjoyable with family and friends. Shalini has been professional, detail-oriented, and completed the project on time.</p>
+        <div class="client-name">Chaitanya Datir</div>
+      </div>
+
+      <div class="testimonial-card fade-up delay-2">
+        <div class="stars">★★★★★</div>
+        <p class="quote-text">Shalini managed everything — from thoughtful planning and selecting materials to coordinating with contractors and handling payment settlements. The final bathroom designs exceeded our expectations — practical &amp; beautiful.</p>
+        <div class="client-name">Manish Bhardia</div>
+      </div>
+
+      <div class="testimonial-card fade-up delay-3">
+        <div class="stars">★★★★★</div>
+        <p class="quote-text">She beautifully translated my vision into architectural drawings and brought it to life with her expert cabinet team. Her dedication, professionalism, and warm approach made the entire process smooth and exciting.</p>
+        <div class="client-name">Pretty Kaur Dang</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-band">
+  <div class="container fade-up" style="text-align:center;">
+    <div class="section-label" style="justify-content:center;">Join Our Clients</div>
+    <h2>Ready to Start Your Journey?</h2>
+    <p>Join hundreds of satisfied homeowners across Irvine who trusted Studio Vision with their most important space.</p>
+    <a href="contact.html" class="btn-dark">Start Your Project</a>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo"><img src="Logo.png" alt="Studio Vision"></div>
+  <div class="footer-gold-line"></div>
+  <nav><ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="services.html">Services</a></li>
+    <li><a href="projects.html">Projects</a></li>
+    <li><a href="testimonials.html">Testimonials</a></li>
+    <li><a href="designer.html">Designer</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul></nav>
+  <p class="copy">© 2025 Studio Vision | Residential Architecture | Irvine, CA</p>
+</footer>
+
+<script src="main.js"></script>
+<script>
+  document.querySelectorAll('.toggle-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const extra = btn.previousElementSibling.querySelector('.extra');
+      if (!extra) return;
+      const expanded = extra.style.display === 'inline';
+      extra.style.display = expanded ? 'none' : 'inline';
+      btn.textContent = expanded ? 'Read more' : 'Read less';
+    });
+  });
+</script>
+</body>
+</html>

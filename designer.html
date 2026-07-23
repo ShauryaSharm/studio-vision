@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Home Designer | Studio Vision</title>
+<meta name="description" content="Interactive 2D floor plan designer by Studio Vision — draw rooms, place furniture, pick textures, and export your layout."/>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="Logo.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400&family=Raleway:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+/* ── DESIGNER APP OVERRIDES (shared style.css chrome restyled for full-screen app) ── */
+:root { --gold-l: #E8C76B; } /* internal alias used throughout designer CSS */
+
+html, body { height: 100%; overflow: hidden; }
+body { background: #181818; color: #fff; display: flex; flex-direction: column; }
+
+/* Compact header for app layout — overrides shared 72px fixed header */
+header {
+  position: relative; height: 54px; padding: 0 1.2rem;
+  flex-shrink: 0; z-index: 100;
+}
+.logo img { height: 36px; }
+nav ul { gap: 1rem; }
+nav a { font-size: 0.62rem; letter-spacing: 0.08em; }
+.nav-designer { padding: 0.2rem 0.5rem; }
+/* On mobile, keep dropdown visible above overflow:hidden body */
+@media (max-width: 768px) {
+  header { overflow: visible; }
+  nav ul { top: 54px; }
+  .page-badge { display: none; }
+}
+
+.hdr-right { display: flex; align-items: center; gap: .8rem; }
+.page-badge {
+  font-size: .58rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--black); background: var(--gold); padding: .22rem .6rem; border-radius: 2px;
+}
+
+/* APP */
+.app { display: flex; flex: 1; overflow: hidden; }
+
+/* LEFT BAR */
+.lbar { width: 60px; background: #111; border-right: 1px solid #1e1e1e; display: flex; flex-direction: column; align-items: center; padding: .6rem 0; gap: 2px; flex-shrink: 0; }
+.lsep { width: 36px; height: 1px; background: #222; margin: 4px 0; }
+.tbtn { width: 46px; height: 46px; background: transparent; border: 1px solid transparent; border-radius: 5px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: rgba(255,255,255,.38); font-size: .46rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; font-family: var(--sans); transition: all .15s; }
+.tbtn svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.tbtn:hover { background: rgba(198,152,42,.08); border-color: rgba(198,152,42,.3); color: var(--gold); }
+.tbtn.active { background: rgba(198,152,42,.14); border-color: var(--gold); color: var(--gold); }
+
+/* TOP TOOLBAR */
+.topbar { height: 40px; background: #0e0e0e; border-bottom: 1px solid #1a1a1a; display: flex; align-items: center; padding: 0 .7rem; gap: 3px; flex-shrink: 0; }
+.ttbtn { height: 26px; padding: 0 .55rem; background: #1a1a1a; border: 1px solid #272727; color: rgba(255,255,255,.5); border-radius: 3px; cursor: pointer; font-family: var(--sans); font-size: .6rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; display: flex; align-items: center; gap: 3px; transition: all .15s; white-space: nowrap; }
+.ttbtn:hover { border-color: rgba(198,152,42,.5); color: var(--gold); }
+.ttbtn:disabled { opacity: .25; cursor: default; pointer-events: none; }
+.ttbtn.active-on { border-color: var(--gold); color: var(--gold); }
+.ttbtn.accent { background: var(--gold); color: #000; border-color: var(--gold); font-weight: 700; }
+.ttbtn.accent:hover { background: var(--gold-l); }
+.ttbtn svg { width: 11px; height: 11px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }
+.ttsep { width: 1px; height: 18px; background: #252525; margin: 0 2px; }
+.zval { font-size: .62rem; color: rgba(255,255,255,.35); min-width: 34px; text-align: center; }
+.hint { margin-left: auto; font-size: .58rem; color: rgba(255,255,255,.18); font-style: italic; }
+
+/* CANVAS */
+.canvaswrap { flex: 1; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+#fc { flex: 1; display: block; touch-action: none; }
+
+/* STATUS */
+.sbar { height: 20px; background: #0b0b0b; border-top: 1px solid #1a1a1a; display: flex; align-items: center; padding: 0 .7rem; gap: 1.2rem; flex-shrink: 0; }
+.sitem { font-size: .52rem; color: rgba(255,255,255,.22); display: flex; gap: .28rem; }
+.sitem b { color: rgba(255,255,255,.45); }
+
+/* RIGHT PANEL */
+.rpanel { width: 205px; background: #111; border-left: 1px solid #1a1a1a; overflow-y: auto; flex-shrink: 0; display: flex; flex-direction: column; }
+.rpanel::-webkit-scrollbar { width: 3px; }
+.rpanel::-webkit-scrollbar-thumb { background: #252525; }
+.rpsec { padding: .8rem; border-bottom: 1px solid #181818; }
+.rptitle { font-size: .52rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); margin-bottom: .65rem; display: flex; align-items: center; gap: .4rem; }
+.rptitle::after { content: ''; flex: 1; height: 1px; background: rgba(198,152,42,.12); }
+
+/* Textures */
+.texgrid { display: grid; grid-template-columns: repeat(3,1fr); gap: 4px; }
+.texitem { aspect-ratio: 1; border-radius: 3px; cursor: pointer; overflow: hidden; border: 2px solid transparent; position: relative; transition: border-color .15s; }
+.texitem canvas { width: 100%; height: 100%; display: block; }
+.texitem:hover { border-color: rgba(198,152,42,.5); }
+.texitem.active { border-color: var(--gold); }
+.texlabel { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,.68); font-size: .4rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; text-align: center; padding: 2px; color: rgba(255,255,255,.9); }
+
+/* Wall colors */
+.wcgrid { display: grid; grid-template-columns: repeat(5,1fr); gap: 4px; }
+.wcitem { aspect-ratio: 1; border-radius: 3px; cursor: pointer; border: 2px solid transparent; transition: all .15s; }
+.wcitem:hover { transform: scale(1.12); }
+.wcitem.active { border-color: var(--gold); }
+
+/* Furniture */
+.furngrid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.fbtn { background: #1a1a1a; border: 1px solid #242424; border-radius: 3px; padding: 5px 3px; cursor: pointer; text-align: center; color: rgba(255,255,255,.45); font-size: .44rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; font-family: var(--sans); transition: all .15s; }
+.fbtn:hover { border-color: rgba(198,152,42,.4); color: var(--gold); }
+.fbtn.active { border-color: var(--gold); background: rgba(198,152,42,.08); color: var(--gold); }
+.ficon { font-size: 1rem; display: block; margin-bottom: 1px; }
+
+/* Selection */
+.selbox { background: rgba(198,152,42,.04); border: 1px solid rgba(198,152,42,.1); border-radius: 3px; padding: .55rem; font-size: .65rem; }
+.selrow { display: flex; justify-content: space-between; margin-bottom: 2px; }
+.selk { color: rgba(255,255,255,.3); font-size: .57rem; }
+.selv { color: rgba(255,255,255,.8); font-weight: 600; font-size: .6rem; }
+.selinput { width: 100%; background: #181818; border: 1px solid #272727; color: rgba(255,255,255,.8); font-family: var(--sans); font-size: .7rem; padding: 4px 6px; border-radius: 2px; margin-top: 5px; outline: none; }
+.selinput:focus { border-color: var(--gold); }
+.delbtn { width: 100%; margin-top: 7px; background: rgba(220,60,60,.08); border: 1px solid rgba(220,60,60,.22); color: rgba(220,60,60,.65); font-family: var(--sans); font-size: .58rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 5px; border-radius: 2px; cursor: pointer; transition: all .15s; }
+.delbtn:hover { background: rgba(220,60,60,.18); color: #f66; }
+.nosel { font-size: .65rem; color: rgba(255,255,255,.18); font-style: italic; text-align: center; }
+
+/* Info box */
+.infobox { background: rgba(198,152,42,.04); border: 1px solid rgba(198,152,42,.08); border-radius: 3px; padding: .6rem; font-size: .58rem; color: rgba(255,255,255,.35); line-height: 1.8; }
+.infobox kbd { background: #1e1e1e; border: 1px solid #333; padding: 1px 4px; border-radius: 2px; font-family: var(--sans); font-size: .5rem; color: rgba(255,255,255,.5); }
+
+/* ── TUTORIAL OVERLAY ── */
+#tut-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.82); z-index: 9999; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+#tut-overlay.hidden { display: none; }
+.tut-card { background: #111; border: 1px solid rgba(198,152,42,.3); border-radius: 8px; width: 520px; max-width: 95vw; max-height: 92vh; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 32px 80px rgba(0,0,0,.7); }
+.tut-header { padding: 1.4rem 1.6rem 0; display: flex; justify-content: space-between; align-items: flex-start; }
+.tut-logo { font-family: var(--serif); font-size: .9rem; font-weight: 300; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); opacity: .7; }
+.tut-close { background: none; border: none; color: rgba(255,255,255,.3); font-size: 1.1rem; cursor: pointer; padding: 0; line-height: 1; transition: color .2s; }
+.tut-close:hover { color: rgba(255,255,255,.7); }
+.tut-body { padding: 1.4rem 1.6rem; flex: 1; overflow-y: auto; }
+.tut-step { display: none; animation: tfade .35s ease; }
+.tut-step.active { display: block; }
+@keyframes tfade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.tut-icon { width: 64px; height: 64px; background: rgba(198,152,42,.1); border: 1px solid rgba(198,152,42,.25); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.1rem; font-size: 1.8rem; }
+.tut-step-title { font-family: var(--serif); font-size: 1.5rem; font-weight: 400; color: #fff; text-align: center; margin-bottom: .5rem; letter-spacing: .03em; }
+.tut-step-sub { font-size: .72rem; color: rgba(255,255,255,.4); text-align: center; margin-bottom: 1.3rem; letter-spacing: .05em; text-transform: uppercase; }
+.tut-step-desc { font-size: .8rem; color: rgba(255,255,255,.6); line-height: 1.75; text-align: center; margin-bottom: 1.2rem; }
+.tut-tools-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: .5rem; margin-bottom: 1.2rem; }
+.tut-tool-card { background: #1a1a1a; border: 1px solid #252525; border-radius: 5px; padding: .6rem .4rem; text-align: center; }
+.tut-tool-card svg { width: 20px; height: 20px; stroke: var(--gold); fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; display: block; margin: 0 auto .3rem; }
+.tut-tool-card .tc-name { font-size: .52rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.5); }
+.tut-tool-card .tc-desc { font-size: .48rem; color: rgba(255,255,255,.28); margin-top: 2px; line-height: 1.4; }
+.tut-tex-row { display: flex; gap: .4rem; justify-content: center; flex-wrap: wrap; margin-bottom: 1.2rem; }
+.tut-tex-chip { background: #1a1a1a; border: 1px solid #282828; border-radius: 20px; padding: .25rem .65rem; font-size: .58rem; color: rgba(255,255,255,.45); display: flex; align-items: center; gap: .35rem; }
+.tut-tex-dot { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+.tut-tips { background: rgba(198,152,42,.04); border: 1px solid rgba(198,152,42,.1); border-radius: 5px; padding: .8rem 1rem; }
+.tut-tip-row { display: flex; align-items: flex-start; gap: .6rem; padding: .3rem 0; border-bottom: 1px solid rgba(255,255,255,.04); }
+.tut-tip-row:last-child { border-bottom: none; }
+.tut-tip-key { background: #1e1e1e; border: 1px solid #333; border-radius: 3px; padding: 2px 6px; font-size: .55rem; font-weight: 700; color: rgba(255,255,255,.5); font-family: var(--sans); white-space: nowrap; flex-shrink: 0; }
+.tut-tip-txt { font-size: .68rem; color: rgba(255,255,255,.45); line-height: 1.5; }
+.tut-furn-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: .4rem; margin-bottom: 1.2rem; }
+.tut-furn-cell { background: #1a1a1a; border: 1px solid #222; border-radius: 4px; padding: .45rem .3rem; text-align: center; font-size: .46rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: rgba(255,255,255,.4); }
+.tut-furn-cell span { font-size: .95rem; display: block; margin-bottom: 2px; }
+.tut-footer { padding: 1rem 1.6rem 1.4rem; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #1a1a1a; flex-shrink: 0; }
+.tut-dots { display: flex; gap: .4rem; }
+.tut-dot { width: 6px; height: 6px; border-radius: 50%; background: #2a2a2a; cursor: pointer; transition: all .2s; }
+.tut-dot.active { background: var(--gold); width: 18px; border-radius: 3px; }
+.tut-prev { background: none; border: 1px solid #2a2a2a; color: rgba(255,255,255,.4); padding: .45rem 1rem; border-radius: 4px; font-family: var(--sans); font-size: .65rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; transition: all .2s; }
+.tut-prev:hover { border-color: #444; color: rgba(255,255,255,.7); }
+.tut-prev:disabled { opacity: .2; cursor: default; }
+.tut-next { background: var(--gold); border: none; color: #000; padding: .45rem 1.3rem; border-radius: 4px; font-family: var(--sans); font-size: .65rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; transition: all .2s; }
+.tut-next:hover { background: var(--gold-l); }
+.tut-skip { font-size: .6rem; color: rgba(255,255,255,.2); background: none; border: none; cursor: pointer; font-family: var(--sans); letter-spacing: .06em; transition: color .2s; text-transform: uppercase; }
+.tut-skip:hover { color: rgba(255,255,255,.45); }
+</style>
+</head>
+<body>
+
+<header id="site-header">
+  <div class="logo"><img src="Logo.png" alt="Studio Vision"/></div>
+  <nav><ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="services.html">Services</a></li>
+    <li><a href="projects.html">Projects</a></li>
+    <li><a href="testimonials.html">Testimonials</a></li>
+    <li><a href="designer.html" class="active nav-designer">Designer</a></li>
+    <li><a href="contact.html" class="nav-cta">Contact</a></li>
+  </ul></nav>
+  <div class="hdr-right">
+    <span class="page-badge">Home Designer</span>
+    <button class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<div class="app">
+
+<!-- LEFT TOOLBAR -->
+<div class="lbar">
+  <button class="tbtn active" id="tool-select" title="Select / Move (V)">
+    <svg viewBox="0 0 24 24"><path d="M5 3l14 9-7 1.5-3.5 7.5L5 3z" fill="currentColor" stroke="none"/></svg>Select
+  </button>
+  <div class="lsep"></div>
+  <button class="tbtn" id="tool-room" title="Draw Room (N)">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="1"/></svg>Room
+  </button>
+  <button class="tbtn" id="tool-wall" title="Draw Wall (W)">
+    <svg viewBox="0 0 24 24"><line x1="4" y1="10" x2="20" y2="10"/><line x1="4" y1="14" x2="20" y2="14"/></svg>Wall
+  </button>
+  <div class="lsep"></div>
+  <button class="tbtn" id="tool-door" title="Place Door (D)">
+    <svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="1"/><circle cx="15" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg>Door
+  </button>
+  <button class="tbtn" id="tool-window" title="Place Window (I)">
+    <svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="1"/><line x1="12" y1="7" x2="12" y2="17"/><line x1="3" y1="12" x2="21" y2="12"/></svg>Window
+  </button>
+  <div class="lsep"></div>
+  <button class="tbtn" id="tool-furniture" title="Add Furniture (F)">
+    <svg viewBox="0 0 24 24"><rect x="3" y="10" width="18" height="8" rx="2"/><rect x="5" y="7" width="3" height="5" rx="1"/><rect x="16" y="7" width="3" height="5" rx="1"/></svg>Furnish
+  </button>
+  <div class="lsep"></div>
+  <button class="tbtn" id="tool-erase" title="Erase (E)">
+    <svg viewBox="0 0 24 24"><path d="M20 20H7L3 16l11-11 6 6-4 4"/><line x1="16.5" y1="7.5" x2="20" y2="11"/></svg>Erase
+  </button>
+</div>
+
+<!-- CANVAS AREA -->
+<div class="canvaswrap">
+  <div class="topbar">
+    <button class="ttbtn" id="btn-undo" disabled>
+      <svg viewBox="0 0 14 14"><path d="M3 7a4 4 0 104-4H3M3 3L1 6l2 3"/></svg>Undo
+    </button>
+    <button class="ttbtn" id="btn-redo" disabled>
+      <svg viewBox="0 0 14 14"><path d="M11 7a4 4 0 10-4-4h4M11 3l2 3-2 3"/></svg>Redo
+    </button>
+    <div class="ttsep"></div>
+    <button class="ttbtn active-on" id="btn-grid">
+      <svg viewBox="0 0 14 14"><rect x="1" y="1" width="5" height="5" rx=".5"/><rect x="8" y="1" width="5" height="5" rx=".5"/><rect x="1" y="8" width="5" height="5" rx=".5"/><rect x="8" y="8" width="5" height="5" rx=".5"/></svg>Grid
+    </button>
+    <button class="ttbtn active-on" id="btn-snap">
+      <svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="2"/><path d="M7 1v2M7 11v2M1 7h2M11 7h2"/></svg>Snap
+    </button>
+    <div class="ttsep"></div>
+    <button class="ttbtn" id="btn-zout">−</button>
+    <span class="zval" id="zdisp">100%</span>
+    <button class="ttbtn" id="btn-zin">+</button>
+    <button class="ttbtn" id="btn-fit">Fit</button>
+    <div class="ttsep"></div>
+    <button class="ttbtn" id="btn-clear" style="color:rgba(255,80,80,.6)">Clear All</button>
+    <button class="ttbtn accent" id="btn-export">
+      <svg viewBox="0 0 14 14"><path d="M2 11h10M7 2v6M4 6l3 3 3-3"/></svg>Export PNG
+    </button>
+    <span class="hint" id="tool-hint">Click and drag to draw a room</span>
+  </div>
+  <canvas id="fc"></canvas>
+  <div class="sbar">
+    <div class="sitem">Cursor: <b id="s-cursor">0, 0 ft</b></div>
+    <div class="sitem">Objects: <b id="s-count">0</b></div>
+    <div class="sitem">Active: <b id="s-tool">Select</b></div>
+    <div class="sitem" style="margin-left:auto">Scroll=Zoom · Middle-drag=Pan · R=Rotate · Del=Delete</div>
+  </div>
+</div>
+
+<!-- RIGHT PANEL -->
+<div class="rpanel">
+  <div class="rpsec">
+    <div class="rptitle">Floor Texture</div>
+    <div class="texgrid" id="texgrid"></div>
+  </div>
+  <div class="rpsec">
+    <div class="rptitle">Wall Color</div>
+    <div class="wcgrid" id="wcgrid"></div>
+  </div>
+  <div class="rpsec" id="furnsec">
+    <div class="rptitle">Furniture</div>
+    <div class="furngrid" id="furngrid">
+      <button class="fbtn active" data-ft="sofa"><span class="ficon">🛋</span>Sofa</button>
+      <button class="fbtn" data-ft="armchair"><span class="ficon">🪑</span>Chair</button>
+      <button class="fbtn" data-ft="bed-queen"><span class="ficon">🛏</span>Queen Bed</button>
+      <button class="fbtn" data-ft="bed-twin"><span class="ficon">🛏</span>Twin Bed</button>
+      <button class="fbtn" data-ft="dining-table"><span class="ficon">🍽</span>Dining Tbl</button>
+      <button class="fbtn" data-ft="coffee-table"><span class="ficon">◻</span>Coffee Tbl</button>
+      <button class="fbtn" data-ft="desk"><span class="ficon">🖥</span>Desk</button>
+      <button class="fbtn" data-ft="bathtub"><span class="ficon">🛁</span>Bathtub</button>
+      <button class="fbtn" data-ft="toilet"><span class="ficon">🚽</span>Toilet</button>
+      <button class="fbtn" data-ft="sink"><span class="ficon">💧</span>Sink</button>
+      <button class="fbtn" data-ft="counter"><span class="ficon">🍳</span>Counter</button>
+      <button class="fbtn" data-ft="tv"><span class="ficon">📺</span>TV Stand</button>
+      <button class="fbtn" data-ft="bookshelf"><span class="ficon">📚</span>Bookshelf</button>
+      <button class="fbtn" data-ft="wardrobe"><span class="ficon">👔</span>Wardrobe</button>
+      <button class="fbtn" data-ft="stairs"><span class="ficon">🪜</span>Stairs</button>
+      <button class="fbtn" data-ft="plant"><span class="ficon">🪴</span>Plant</button>
+    </div>
+  </div>
+  <div class="rpsec">
+    <div class="rptitle">Selection</div>
+    <div id="selarea"><p class="nosel">Nothing selected.<br>Click any object to select it.</p></div>
+  </div>
+  <div class="rpsec">
+    <div class="rptitle">Shortcuts</div>
+    <div class="infobox">
+      <kbd>V</kbd> Select &nbsp;<kbd>N</kbd> Room &nbsp;<kbd>W</kbd> Wall<br>
+      <kbd>D</kbd> Door &nbsp;<kbd>F</kbd> Furnish &nbsp;<kbd>E</kbd> Erase<br>
+      <kbd>R</kbd> Rotate sel. &nbsp;<kbd>Del</kbd> Delete<br>
+      <kbd>Ctrl+Z</kbd> Undo &nbsp;<kbd>Ctrl+Y</kbd> Redo<br>
+      <kbd>Esc</kbd> Deselect all
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     TUTORIAL OVERLAY
+════════════════════════════════════════════════════════ -->
+<div id="tut-overlay">
+  <div class="tut-card">
+    <div class="tut-header">
+      <span class="tut-logo">Studio Vision</span>
+      <button class="tut-close" id="tut-close-x" title="Close">✕</button>
+    </div>
+
+    <div class="tut-body">
+
+      <!-- STEP 1: WELCOME -->
+      <div class="tut-step active" data-step="0">
+        <div class="tut-icon">🏠</div>
+        <div class="tut-step-title">Welcome to the Home Designer</div>
+        <div class="tut-step-sub">Interactive Floor Plan Builder</div>
+        <div class="tut-step-desc">
+          Design your dream home from scratch — draw rooms, pick flooring textures, place furniture, add doors and windows, and export your plan as a PNG.<br><br>
+          This quick tour will walk you through all the tools in under 2 minutes.
+        </div>
+        <div class="tut-tips">
+          <div class="tut-tip-row"><span class="tut-tip-key">🖱 Scroll</span><span class="tut-tip-txt">Zoom in and out on the canvas</span></div>
+          <div class="tut-tip-row"><span class="tut-tip-key">Middle drag</span><span class="tut-tip-txt">Pan and move around the canvas</span></div>
+          <div class="tut-tip-row"><span class="tut-tip-key">Del / ⌫</span><span class="tut-tip-txt">Delete the selected object</span></div>
+          <div class="tut-tip-row"><span class="tut-tip-key">Ctrl + Z</span><span class="tut-tip-txt">Undo your last action</span></div>
+        </div>
+      </div>
+
+      <!-- STEP 2: DRAWING TOOLS -->
+      <div class="tut-step" data-step="1">
+        <div class="tut-icon">✏️</div>
+        <div class="tut-step-title">Drawing Tools</div>
+        <div class="tut-step-sub">Build your layout</div>
+        <div class="tut-step-desc">Use the toolbar on the left to switch between tools. Each tool has a keyboard shortcut for speed.</div>
+        <div class="tut-tools-grid">
+          <div class="tut-tool-card"><svg viewBox="0 0 24 24"><path d="M5 3l14 9-7 1.5-3.5 7.5L5 3z" fill="currentColor" stroke="none"/></svg><div class="tc-name">Select</div><div class="tc-desc">Click &amp; drag to move objects. Press <strong style="color:rgba(255,255,255,.5)">V</strong></div></div>
+          <div class="tut-tool-card"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="1"/></svg><div class="tc-name">Room</div><div class="tc-desc">Click &amp; drag to draw a room. Press <strong style="color:rgba(255,255,255,.5)">N</strong></div></div>
+          <div class="tut-tool-card"><svg viewBox="0 0 24 24"><line x1="4" y1="10" x2="20" y2="10"/><line x1="4" y1="14" x2="20" y2="14"/></svg><div class="tc-name">Wall</div><div class="tc-desc">Draw individual wall segments. Press <strong style="color:rgba(255,255,255,.5)">W</strong></div></div>
+          <div class="tut-tool-card"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="1"/><circle cx="15" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><div class="tc-name">Door</div><div class="tc-desc">Click to place a door with swing arc. Press <strong style="color:rgba(255,255,255,.5)">D</strong></div></div>
+          <div class="tut-tool-card"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="1"/><line x1="12" y1="7" x2="12" y2="17"/></svg><div class="tc-name">Window</div><div class="tc-desc">Click to place a window. Press <strong style="color:rgba(255,255,255,.5)">I</strong></div></div>
+          <div class="tut-tool-card"><svg viewBox="0 0 24 24"><rect x="3" y="10" width="18" height="8" rx="2"/><rect x="5" y="7" width="3" height="5" rx="1"/><rect x="16" y="7" width="3" height="5" rx="1"/></svg><div class="tc-name">Furnish</div><div class="tc-desc">Place furniture from the panel. Press <strong style="color:rgba(255,255,255,.5)">F</strong></div></div>
+          <div class="tut-tool-card"><svg viewBox="0 0 24 24"><path d="M20 20H7L3 16l11-11 6 6-4 4"/></svg><div class="tc-name">Erase</div><div class="tc-desc">Click any object to delete it. Press <strong style="color:rgba(255,255,255,.5)">E</strong></div></div>
+          <div class="tut-tool-card" style="border-color:rgba(198,152,42,.2);background:rgba(198,152,42,.04);"><svg viewBox="0 0 24 24" style="stroke:rgba(255,255,255,.3)"><circle cx="12" cy="12" r="2"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg><div class="tc-name" style="color:rgba(255,255,255,.3)">Snap</div><div class="tc-desc" style="color:rgba(255,255,255,.2)">Grid snapping keeps everything aligned automatically</div></div>
+        </div>
+        <div class="tut-tips" style="padding:.55rem .8rem;">
+          <div class="tut-tip-row"><span class="tut-tip-key">R</span><span class="tut-tip-txt">Rotate selected doors, windows, or furniture 90°</span></div>
+          <div class="tut-tip-row"><span class="tut-tip-key">Right-click</span><span class="tut-tip-txt">Also rotates doors, windows, and furniture</span></div>
+        </div>
+      </div>
+
+      <!-- STEP 3: FLOOR TEXTURES -->
+      <div class="tut-step" data-step="2">
+        <div class="tut-icon">🪵</div>
+        <div class="tut-step-title">Floor Textures &amp; Wall Colors</div>
+        <div class="tut-step-sub">12 textures · 10 wall colors</div>
+        <div class="tut-step-desc">Select a texture from the right panel <em>before</em> drawing a room, or click a room first and then pick a texture to change it instantly.</div>
+        <div class="tut-tex-row">
+          <div class="tut-tex-chip"><div class="tut-tex-dot" style="background:#D4A870;"></div>Light Oak</div>
+          <div class="tut-tex-chip"><div class="tut-tex-dot" style="background:#5E2E14;"></div>Dark Wood</div>
+          <div class="tut-tex-chip"><div class="tut-tex-dot" style="background:#9B6535;"></div>Walnut</div>
+          <div class="tut-tex-chip"><div class="tut-tex-dot" style="background:#F4F1ED;border:1px solid #ccc;"></div>White Tile</div>
+          <div class="tut-tex-chip"><div class="tut-tex-dot" style="background:#A5A5A5;"></div>Gray Tile</div>
+          <div class="tut-tex-chip"><div class="tut-tex-dot" style="background:#EEE9E3;border:1px solid #ccc;"></div>Marble</div>
+          <div class="tut-tex-chip"><div class="tut-tex-dot" style="background:#C27050;"></div>Terracotta</div>
+          <div class="tut-tex-chip"><div class="tut-tex-dot" style="background:#C0AE96;"></div>Carpet</div>
+          <div class="tut-tex-chip"><div class="tut-tex-dot" style="background:#C8A060;"></div>Herringbone</div>
+          <div class="tut-tex-chip"><div class="tut-tex-dot" style="background:#ADA8A0;"></div>Concrete</div>
+          <div class="tut-tex-chip"><div class="tut-tex-dot" style="background:#B0A898;"></div>Stone</div>
+          <div class="tut-tex-chip"><div class="tut-tex-dot" style="background:#B88A45;"></div>Parquet</div>
+        </div>
+        <div class="tut-tips">
+          <div class="tut-tip-row"><span class="tut-tip-key">💡 Tip</span><span class="tut-tip-txt"><strong style="color:rgba(255,255,255,.5)">Click a room first</strong>, then click any texture or wall color in the right panel to update that specific room.</span></div>
+          <div class="tut-tip-row"><span class="tut-tip-key">💡 Tip</span><span class="tut-tip-txt">Each room can have its own unique floor and wall color — mix and match for different spaces.</span></div>
+        </div>
+      </div>
+
+      <!-- STEP 4: FURNITURE -->
+      <div class="tut-step" data-step="3">
+        <div class="tut-icon">🛋</div>
+        <div class="tut-step-title">Adding Furniture</div>
+        <div class="tut-step-sub">16 pieces to choose from</div>
+        <div class="tut-step-desc">Switch to the <strong style="color:rgba(255,255,255,.6)">Furnish</strong> tool, pick a piece from the right panel, then click anywhere on the canvas to place it.</div>
+        <div class="tut-furn-grid">
+          <div class="tut-furn-cell"><span>🛋</span>Sofa</div><div class="tut-furn-cell"><span>🪑</span>Chair</div>
+          <div class="tut-furn-cell"><span>🛏</span>Queen Bed</div><div class="tut-furn-cell"><span>🛏</span>Twin Bed</div>
+          <div class="tut-furn-cell"><span>🍽</span>Dining</div><div class="tut-furn-cell"><span>◻</span>Coffee Tbl</div>
+          <div class="tut-furn-cell"><span>🖥</span>Desk</div><div class="tut-furn-cell"><span>🛁</span>Bathtub</div>
+          <div class="tut-furn-cell"><span>🚽</span>Toilet</div><div class="tut-furn-cell"><span>💧</span>Sink</div>
+          <div class="tut-furn-cell"><span>🍳</span>Counter</div><div class="tut-furn-cell"><span>📺</span>TV Stand</div>
+          <div class="tut-furn-cell"><span>📚</span>Bookshelf</div><div class="tut-furn-cell"><span>👔</span>Wardrobe</div>
+          <div class="tut-furn-cell"><span>🪜</span>Stairs</div><div class="tut-furn-cell"><span>🪴</span>Plant</div>
+        </div>
+        <div class="tut-tips" style="padding:.55rem .8rem;">
+          <div class="tut-tip-row"><span class="tut-tip-key">Select → R</span><span class="tut-tip-txt">Select any furniture, then press R to rotate it 90°</span></div>
+          <div class="tut-tip-row"><span class="tut-tip-key">Select → drag</span><span class="tut-tip-txt">Click and drag furniture to reposition it anywhere</span></div>
+        </div>
+      </div>
+
+      <!-- STEP 5: EXPORT -->
+      <div class="tut-step" data-step="4">
+        <div class="tut-icon">💾</div>
+        <div class="tut-step-title">You're Ready to Design!</div>
+        <div class="tut-step-sub">Save &amp; share your plan</div>
+        <div class="tut-step-desc">When your floor plan is complete, hit <strong style="color:var(--gold)">Export PNG</strong> in the top toolbar to save a high-resolution image of your design.</div>
+        <div class="tut-tips">
+          <div class="tut-tip-row"><span class="tut-tip-key">Export PNG</span><span class="tut-tip-txt">Downloads your full floor plan as a crisp PNG image</span></div>
+          <div class="tut-tip-row"><span class="tut-tip-key">Undo / Redo</span><span class="tut-tip-txt">Up to 40 levels of undo — experiment freely</span></div>
+          <div class="tut-tip-row"><span class="tut-tip-key">Fit button</span><span class="tut-tip-txt">Resets zoom and pan back to the default view</span></div>
+          <div class="tut-tip-row"><span class="tut-tip-key">Clear All</span><span class="tut-tip-txt">Wipe the canvas and start fresh from scratch</span></div>
+        </div>
+        <div style="text-align:center;margin-top:1.1rem;">
+          <p style="font-size:.68rem;color:rgba(255,255,255,.3);font-style:italic;">A pre-loaded sample floor plan is ready for you to explore and modify.</p>
+        </div>
+      </div>
+
+    </div><!-- /.tut-body -->
+
+    <div class="tut-footer">
+      <button class="tut-prev" id="tut-prev" disabled>← Back</button>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:.5rem;">
+        <div class="tut-dots" id="tut-dots"></div>
+        <button class="tut-skip" id="tut-skip">Skip tutorial</button>
+      </div>
+      <button class="tut-next" id="tut-next">Next →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────────────
+// CONSTANTS
+// ─────────────────────────────────────────────────────
+const G = 20; // px per foot at zoom=1
+const WT = 0.4; // wall thickness in feet
+
+const TEXTURES = [
+  {id:'hw-light',  label:'Light Oak'},
+  {id:'hw-dark',   label:'Dark Wood'},
+  {id:'hw-walnut', label:'Walnut'},
+  {id:'tile-white',label:'White Tile'},
+  {id:'tile-gray', label:'Gray Tile'},
+  {id:'marble',    label:'Marble'},
+  {id:'terracotta',label:'Terracotta'},
+  {id:'carpet',    label:'Carpet'},
+  {id:'herring',   label:'Herringbone'},
+  {id:'concrete',  label:'Concrete'},
+  {id:'stone',     label:'Stone'},
+  {id:'parquet',   label:'Parquet'},
+];
+
+const WALL_COLORS = [
+  '#F5F0E8','#FFFFFF','#F0EAD6','#E8DDD0',
+  '#B5C4B1','#A8BAC0','#C4B5A8','#9B9FAA',
+  '#4A4540','#1A1A1A',
+];
+
+const FDIMS = {
+  'sofa':         {w:7,  h:3  },
+  'armchair':     {w:3,  h:3  },
+  'bed-queen':    {w:6.5,h:7  },
+  'bed-twin':     {w:3.5,h:7  },
+  'dining-table': {w:6,  h:4  },
+  'coffee-table': {w:4,  h:2  },
+  'desk':         {w:5,  h:2.5},
+  'bathtub':      {w:5.5,h:3  },
+  'toilet':       {w:2.5,h:3  },
+  'sink':         {w:2,  h:2  },
+  'counter':      {w:8,  h:2  },
+  'tv':           {w:5,  h:1.5},
+  'bookshelf':    {w:5,  h:1.5},
+  'wardrobe':     {w:5,  h:2  },
+  'stairs':       {w:5,  h:8  },
+  'plant':        {w:2,  h:2  },
+};
+
+const HINTS = {
+  select:'Click to select · Drag to move · R to rotate',
+  room:'Click & drag to draw a room',
+  wall:'Click & drag to draw a wall segment',
+  door:'Click to place door · R/right-click to rotate',
+  window:'Click to place window · R/right-click to rotate',
+  furniture:'Choose type below, then click to place',
+  erase:'Click any object to delete it',
+};
+
+// ─────────────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────────────
+let nid = 1;
+const uid = () => 'o'+(nid++);
+
+let S = {
+  rooms:[], walls:[], doors:[], windows:[], furniture:[],
+  tool:'select', furnType:'sofa',
+  floorTex:'hw-light', wallCol:'#F5F0E8',
+  selected:null,
+  zoom:1, pan:{x:60,y:40},
+  showGrid:true, snap:true,
+  drawing:false, ds:null, de:null,
+  dragging:false, dragSt:null, dragOrg:null,
+  history:[], future:[],
+};
+
+const pats = {};
+const canvas = document.getElementById('fc');
+const ctx = canvas.getContext('2d');
+
+// ─────────────────────────────────────────────────────
+// TEXTURE DRAWERS
+// ─────────────────────────────────────────────────────
+const TD = {
+  'hw-light': (c,w,h) => {
+    c.fillStyle='#D4A870';c.fillRect(0,0,w,h);
+    for(let y=0;y<h;y+=40){c.strokeStyle='rgba(100,60,15,.45)';c.lineWidth=1.5;c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke();}
+    c.strokeStyle='rgba(100,60,15,.28)';c.lineWidth=1;c.beginPath();c.moveTo(30,0);c.lineTo(30,h);c.stroke();
+    c.beginPath();c.moveTo(30,20);c.lineTo(60,20);c.stroke();
+    for(let y=8;y<h;y+=14){c.strokeStyle='rgba(130,80,20,.07)';c.lineWidth=.7;c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke();}
+  },
+  'hw-dark': (c,w,h) => {
+    c.fillStyle='#5E2E14';c.fillRect(0,0,w,h);
+    for(let y=0;y<h;y+=40){c.strokeStyle='rgba(20,8,3,.55)';c.lineWidth=1.5;c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke();}
+    c.strokeStyle='rgba(20,8,3,.3)';c.lineWidth=1;c.beginPath();c.moveTo(30,0);c.lineTo(30,h);c.stroke();
+    c.beginPath();c.moveTo(30,20);c.lineTo(60,20);c.stroke();
+    for(let y=8;y<h;y+=14){c.strokeStyle='rgba(0,0,0,.1)';c.lineWidth=.7;c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke();}
+  },
+  'hw-walnut': (c,w,h) => {
+    c.fillStyle='#9B6535';c.fillRect(0,0,w,h);
+    for(let y=0;y<h;y+=40){c.strokeStyle='rgba(45,20,8,.5)';c.lineWidth=1.5;c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke();}
+    c.strokeStyle='rgba(45,20,8,.28)';c.lineWidth=1;c.beginPath();c.moveTo(30,0);c.lineTo(30,h);c.stroke();
+    for(let y=8;y<h;y+=14){c.strokeStyle='rgba(60,30,8,.09)';c.lineWidth=.7;c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke();}
+  },
+  'tile-white': (c,w,h) => {
+    c.fillStyle='#F4F1ED';c.fillRect(0,0,w,h);
+    c.strokeStyle='rgba(175,165,150,.65)';c.lineWidth=1.5;
+    for(let x=0;x<=w;x+=30){c.beginPath();c.moveTo(x,0);c.lineTo(x,h);c.stroke();}
+    for(let y=0;y<=h;y+=30){c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke();}
+  },
+  'tile-gray': (c,w,h) => {
+    c.fillStyle='#A5A5A5';c.fillRect(0,0,w,h);
+    c.strokeStyle='rgba(70,70,70,.45)';c.lineWidth=1.5;
+    for(let x=0;x<=w;x+=30){c.beginPath();c.moveTo(x,0);c.lineTo(x,h);c.stroke();}
+    for(let y=0;y<=h;y+=30){c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke();}
+  },
+  'marble': (c,w,h) => {
+    c.fillStyle='#EEE9E3';c.fillRect(0,0,w,h);
+    const veins=[[0,15,20,45,40,75,55,105],[12,35,35,58,52,88,60,115],[30,0,45,28,32,68,42,115]];
+    veins.forEach(v=>{c.strokeStyle='rgba(155,145,135,.38)';c.lineWidth=.9;c.beginPath();c.moveTo(v[0],v[1]);for(let i=2;i<v.length;i+=2)c.lineTo(v[i],v[i+1]);c.stroke();});
+    c.strokeStyle='rgba(140,130,120,.22)';c.lineWidth=.5;
+    c.beginPath();c.moveTo(0,42);c.bezierCurveTo(18,45,38,36,60,50);c.stroke();
+    c.beginPath();c.moveTo(0,88);c.bezierCurveTo(14,83,34,93,60,86);c.stroke();
+    c.strokeStyle='rgba(158,148,138,.28)';c.lineWidth=1.5;
+    for(let x=0;x<=w;x+=60){c.beginPath();c.moveTo(x,0);c.lineTo(x,h);c.stroke();}
+    for(let y=0;y<=h;y+=60){c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke();}
+  },
+  'terracotta': (c,w,h) => {
+    c.fillStyle='#C27050';c.fillRect(0,0,w,h);
+    c.strokeStyle='rgba(90,40,20,.38)';c.lineWidth=1.5;
+    for(let x=0;x<=w;x+=30){c.beginPath();c.moveTo(x,0);c.lineTo(x,h);c.stroke();}
+    for(let y=0;y<=h;y+=30){c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke();}
+  },
+  'carpet': (c,w,h) => {
+    c.fillStyle='#C0AE96';c.fillRect(0,0,w,h);
+    for(let y=3;y<h;y+=5)for(let x=3;x<w;x+=5){
+      const r=Math.floor(175+Math.random()*20),g=Math.floor(150+Math.random()*20),b=Math.floor(120+Math.random()*20);
+      c.fillStyle=`rgba(${r},${g},${b},0.28)`;c.fillRect(x,y,2,2);
+    }
+  },
+  'herring': (c,w,h) => {
+    c.fillStyle='#C8A060';c.fillRect(0,0,w,h);
+    c.strokeStyle='rgba(90,55,15,.4)';c.lineWidth=.8;
+    const pw=12,ph=24;
+    for(let row=0;row<h/ph+2;row++){
+      for(let col=-1;col<w/pw+2;col++){
+        const ox=col*pw+(row%2?pw/2:0);const oy=row*ph/2;
+        c.save();c.translate(ox+pw/2,oy+ph/2);c.rotate(Math.PI/4);
+        c.strokeRect(-pw/2,-ph/2,pw,ph);c.restore();
+      }
+    }
+  },
+  'concrete': (c,w,h) => {
+    c.fillStyle='#ADA8A0';c.fillRect(0,0,w,h);
+    for(let y=0;y<h;y+=4)for(let x=0;x<w;x+=4){
+      const v=(Math.random()-.5)*16;
+      c.fillStyle=`rgba(${v>0?255:0},${v>0?255:0},${v>0?255:0},${Math.abs(v)*.012})`;c.fillRect(x,y,4,4);
+    }
+    c.strokeStyle='rgba(75,70,65,.12)';c.lineWidth=1;
+    c.beginPath();c.moveTo(30,0);c.lineTo(30,h);c.stroke();
+    c.beginPath();c.moveTo(0,60);c.lineTo(w,60);c.stroke();
+  },
+  'stone': (c,w,h) => {
+    c.fillStyle='#B0A898';c.fillRect(0,0,w,h);
+    const stones=[[2,2,28,18],[32,2,25,18],[2,22,20,18],[24,22,33,18],[2,42,35,18],[39,42,18,18],[2,62,24,18],[28,62,28,18]];
+    stones.forEach(([x,y,sw,sh])=>{
+      c.fillStyle=`rgba(${155+Math.floor(Math.random()*20)},${148+Math.floor(Math.random()*20)},${138+Math.floor(Math.random()*20)},1)`;
+      c.fillRect(x,y,sw,sh);c.strokeStyle='rgba(70,65,60,.4)';c.lineWidth=1.2;c.strokeRect(x,y,sw,sh);
+    });
+  },
+  'parquet': (c,w,h) => {
+    c.fillStyle='#B88A45';c.fillRect(0,0,w,h);
+    const block=30;
+    for(let row=0;row<h/block+1;row++){
+      for(let col=0;col<w/block+1;col++){
+        const x=col*block,y=row*block;
+        c.save();c.translate(x+block/2,y+block/2);
+        if((row+col)%2===0)c.rotate(0);else c.rotate(Math.PI/2);
+        c.translate(-block/2,-block/2);
+        for(let i=0;i<3;i++){c.strokeStyle='rgba(80,45,10,.35)';c.lineWidth=.8;c.beginPath();c.moveTo(i*10,0);c.lineTo(i*10,block);c.stroke();}
+        c.strokeStyle='rgba(80,45,10,.4)';c.lineWidth=1;c.strokeRect(0,0,block,block);
+        c.restore();
+      }
+    }
+  },
+};
+
+function initTextures() {
+  Object.entries(TD).forEach(([id,draw]) => {
+    const pc = document.createElement('canvas');pc.width=60;pc.height=120;
+    draw(pc.getContext('2d'),60,120);
+    pats[id] = ctx.createPattern(pc,'repeat');
+  });
+}
+
+function makeSwatchCanvas(id) {
+  const pc = document.createElement('canvas');pc.width=60;pc.height=60;
+  const c = pc.getContext('2d');
+  const pp = document.createElement('canvas');pp.width=60;pp.height=120;
+  if(TD[id]) TD[id](pp.getContext('2d'),60,120);
+  const lp = c.createPattern(pp,'repeat');
+  c.fillStyle=lp;c.fillRect(0,0,60,60);
+  return pc;
+}
+
+// ─────────────────────────────────────────────────────
+// HELPERS
+// ─────────────────────────────────────────────────────
+function snapV(v) { return S.snap ? Math.round(v*2)/2 : v; }
+function s2w(sx,sy) { return {x:(sx-S.pan.x)/S.zoom/G, y:(sy-S.pan.y)/S.zoom/G}; }
+function getMP(e) { const r=canvas.getBoundingClientRect(); return {x:e.clientX-r.left, y:e.clientY-r.top}; }
+
+function saveH() {
+  S.history.push(JSON.stringify({rooms:S.rooms,walls:S.walls,doors:S.doors,windows:S.windows,furniture:S.furniture}));
+  if(S.history.length>40)S.history.shift();
+  S.future=[];updHistBtns();
+}
+function updHistBtns() {
+  document.getElementById('btn-undo').disabled=S.history.length===0;
+  document.getElementById('btn-redo').disabled=S.future.length===0;
+}
+function updStatus(wx,wy) {
+  document.getElementById('s-cursor').textContent=`${wx.toFixed(1)}, ${wy.toFixed(1)} ft`;
+  const n=S.rooms.length+S.walls.length+S.doors.length+S.windows.length+S.furniture.length;
+  document.getElementById('s-count').textContent=n;
+}
+
+function getObj() {
+  if(!S.selected) return null;
+  const {type,id}=S.selected;
+  const arr={room:S.rooms,wall:S.walls,door:S.doors,window:S.windows,furniture:S.furniture}[type];
+  return arr?.find(o=>o.id===id)||null;
+}
+
+function p2segDist(px,py,ax,ay,bx,by) {
+  const dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy;
+  if(l2===0) return Math.hypot(px-ax,py-ay);
+  const t=Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/l2));
+  return Math.hypot(px-(ax+t*dx),py-(ay+t*dy));
+}
+
+function hitRoom(wx,wy) { for(let i=S.rooms.length-1;i>=0;i--){const r=S.rooms[i];if(wx>=r.x&&wx<=r.x+r.w&&wy>=r.y&&wy<=r.y+r.h)return r;} return null; }
+function hitWall(wx,wy) { for(let i=S.walls.length-1;i>=0;i--){const w=S.walls[i];if(p2segDist(wx,wy,w.x1,w.y1,w.x2,w.y2)<.55)return w;} return null; }
+function hitDoor(wx,wy) { for(let i=S.doors.length-1;i>=0;i--){const d=S.doors[i];if(Math.hypot(wx-d.x,wy-d.y)<1.8)return d;} return null; }
+function hitWin(wx,wy)  { for(let i=S.windows.length-1;i>=0;i--){const w=S.windows[i];if(Math.hypot(wx-w.x,wy-w.y)<1.8)return w;} return null; }
+function hitFurn(wx,wy) { for(let i=S.furniture.length-1;i>=0;i--){const f=S.furniture[i];if(wx>=f.x&&wx<=f.x+f.w&&wy>=f.y&&wy<=f.y+f.h)return f;} return null; }
+function hitAny(wx,wy)  { return hitFurn(wx,wy)||hitDoor(wx,wy)||hitWin(wx,wy)||hitWall(wx,wy)||hitRoom(wx,wy); }
+
+function delSelected() {
+  if(!S.selected) return;
+  const {type,id}=S.selected;
+  const key={room:'rooms',wall:'walls',door:'doors',window:'windows',furniture:'furniture'}[type];
+  saveH();S[key]=S[key].filter(o=>o.id!==id);S.selected=null;updSelPanel();render();
+}
+
+function dk(hex,a) {
+  const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+  return `rgb(${Math.max(0,r-a*255)},${Math.max(0,g-a*255)},${Math.max(0,b-a*255)})`;
+}
+
+// ─────────────────────────────────────────────────────
+// RENDERING
+// ─────────────────────────────────────────────────────
+function render() {
+  const cw=canvas.width,ch=canvas.height;
+  ctx.clearRect(0,0,cw,ch);ctx.fillStyle='#E5E2D8';ctx.fillRect(0,0,cw,ch);
+  ctx.save();ctx.translate(S.pan.x,S.pan.y);ctx.scale(S.zoom,S.zoom);
+  if(S.showGrid) rGrid(cw,ch);
+  S.rooms.forEach(r=>rRoom(r));S.walls.forEach(w=>rWall(w));
+  S.windows.forEach(w=>rWindow(w));S.doors.forEach(d=>rDoor(d));
+  S.furniture.forEach(f=>rFurn(f));
+  if(S.selected) rSel();if(S.drawing) rPreview();
+  ctx.restore();
+}
+
+function rGrid(cw,ch) {
+  const iz=1/S.zoom;
+  const sx=Math.floor(-S.pan.x*iz/G)*G,sy=Math.floor(-S.pan.y*iz/G)*G;
+  const ex=sx+(cw*iz)+G*2,ey=sy+(ch*iz)+G*2;
+  ctx.strokeStyle='rgba(0,0,0,.07)';ctx.lineWidth=.5;
+  for(let x=sx;x<=ex;x+=G){ctx.beginPath();ctx.moveTo(x,sy);ctx.lineTo(x,ey);ctx.stroke();}
+  for(let y=sy;y<=ey;y+=G){ctx.beginPath();ctx.moveTo(sx,y);ctx.lineTo(ex,y);ctx.stroke();}
+  ctx.strokeStyle='rgba(0,0,0,.13)';
+  for(let x=sx;x<=ex;x+=G*5){ctx.beginPath();ctx.moveTo(x,sy);ctx.lineTo(x,ey);ctx.stroke();}
+  for(let y=sy;y<=ey;y+=G*5){ctx.beginPath();ctx.moveTo(sx,y);ctx.lineTo(ex,y);ctx.stroke();}
+}
+
+function rRoom(r) {
+  const px=r.x*G,py=r.y*G,pw=r.w*G,ph=r.h*G,t=WT*G;
+  ctx.save();ctx.beginPath();ctx.rect(px+t,py+t,pw-t*2,ph-t*2);ctx.clip();
+  ctx.fillStyle=pats[r.floorTex]||'#DDD';ctx.fillRect(px+t,py+t,pw-t*2,ph-t*2);ctx.restore();
+  ctx.fillStyle=r.wallCol;
+  ctx.fillRect(px,py,pw,t);ctx.fillRect(px,py+ph-t,pw,t);ctx.fillRect(px,py,t,ph);ctx.fillRect(px+pw-t,py,t,ph);
+  ctx.strokeStyle='rgba(20,14,6,.7)';ctx.lineWidth=1.2/S.zoom;ctx.strokeRect(px,py,pw,ph);
+  ctx.strokeStyle='rgba(20,14,6,.2)';ctx.lineWidth=.5/S.zoom;ctx.strokeRect(px+t,py+t,pw-t*2,ph-t*2);
+  if(pw>40&&ph>30){
+    const fs=Math.max(8,Math.min(14,pw*.07))/S.zoom;
+    ctx.fillStyle='rgba(0,0,0,.45)';ctx.font=`600 ${fs}px Raleway,sans-serif`;
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(r.name,px+pw/2,py+ph/2);
+    if(pw>70&&ph>55){ctx.fillStyle='rgba(0,0,0,.27)';ctx.font=`${fs*.75}px Raleway,sans-serif`;ctx.fillText(`${r.w.toFixed(0)}' × ${r.h.toFixed(0)}'`,px+pw/2,py+ph/2+fs*1.15);}
+  }
+}
+
+function rWall(wl) {
+  const x1=wl.x1*G,y1=wl.y1*G,x2=wl.x2*G,y2=wl.y2*G;
+  const t=WT*G/2,dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy);
+  if(len<1) return;
+  ctx.save();ctx.translate(x1,y1);ctx.rotate(Math.atan2(dy,dx));
+  ctx.fillStyle=wl.col||'#2E2518';ctx.fillRect(0,-t,len,t*2);
+  ctx.strokeStyle='rgba(15,10,3,.65)';ctx.lineWidth=1/S.zoom;ctx.strokeRect(0,-t,len,t*2);
+  ctx.restore();
+}
+
+function rDoor(d) {
+  const px=d.x*G,py=d.y*G,sz=3*G;
+  ctx.save();ctx.translate(px,py);ctx.rotate(d.rot||0);
+  ctx.fillStyle='#E5E2D8';ctx.fillRect(0,-WT*G/2,sz,WT*G);
+  ctx.strokeStyle='#6B4020';ctx.lineWidth=2/S.zoom;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(sz,0);ctx.stroke();
+  ctx.strokeStyle='rgba(107,64,32,.35)';ctx.lineWidth=.8/S.zoom;ctx.setLineDash([4/S.zoom,4/S.zoom]);
+  ctx.beginPath();ctx.arc(0,0,sz,0,Math.PI/2);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='#6B4020';ctx.beginPath();ctx.arc(0,0,2/S.zoom,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+}
+
+function rWindow(wn) {
+  const px=wn.x*G,py=wn.y*G,sz=4*G,t=WT*G/2;
+  ctx.save();ctx.translate(px,py);ctx.rotate(wn.rot||0);
+  ctx.fillStyle='#C8E8F0';ctx.fillRect(0,-t,sz,t*2);
+  ctx.fillStyle='rgba(140,210,235,.45)';ctx.fillRect(2/S.zoom,-t+2/S.zoom,sz-4/S.zoom,t*2-4/S.zoom);
+  ctx.strokeStyle='#4A6870';ctx.lineWidth=1.2/S.zoom;ctx.strokeRect(0,-t,sz,t*2);
+  ctx.beginPath();ctx.moveTo(sz/2,-t);ctx.lineTo(sz/2,t);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(sz,0);ctx.stroke();
+  ctx.restore();
+}
+
+function rFurn(f) {
+  const px=f.x*G,py=f.y*G,pw=f.w*G,ph=f.h*G;
+  ctx.save();ctx.translate(px+pw/2,py+ph/2);ctx.rotate(f.rot||0);ctx.translate(-pw/2,-ph/2);
+  drawFShape(f.type,pw,ph,f.col||'#D0C4B4');
+  const fs=Math.max(6,Math.min(10,pw*.08))/S.zoom;
+  ctx.fillStyle='rgba(0,0,0,.3)';ctx.font=`600 ${fs}px Raleway,sans-serif`;
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  const lbl=f.type.replace(/-/g,' ').split(' ').map(w=>w[0].toUpperCase()+w.slice(1)).join(' ');
+  if(pw>25&&ph>15) ctx.fillText(lbl,pw/2,ph/2);
+  ctx.restore();
+}
+
+function drawFShape(type,w,h,col) {
+  ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=.8/S.zoom;ctx.fillStyle=col;
+  switch(type){
+    case 'sofa':
+      ctx.fillRect(0,h*.22,w,h*.78);ctx.strokeRect(0,h*.22,w,h*.78);
+      ctx.fillStyle=dk(col,.12);ctx.fillRect(0,0,w,h*.26);ctx.strokeRect(0,0,w,h*.26);
+      ctx.fillRect(0,h*.22,w*.08,h*.78);ctx.fillRect(w*.92,h*.22,w*.08,h*.78);
+      ctx.strokeStyle='rgba(0,0,0,.18)';ctx.lineWidth=.6/S.zoom;
+      ctx.beginPath();ctx.moveTo(w/3,h*.22);ctx.lineTo(w/3,h);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(w*2/3,h*.22);ctx.lineTo(w*2/3,h);ctx.stroke();break;
+    case 'armchair':
+      ctx.fillRect(0,h*.28,w,h*.72);ctx.strokeRect(0,h*.28,w,h*.72);
+      ctx.fillStyle=dk(col,.12);ctx.fillRect(0,0,w,h*.32);ctx.strokeRect(0,0,w,h*.32);
+      ctx.fillRect(0,h*.28,w*.16,h*.72);ctx.fillRect(w*.84,h*.28,w*.16,h*.72);break;
+    case 'bed-queen':case 'bed-twin':
+      ctx.fillRect(0,h*.15,w,h*.85);ctx.strokeRect(0,h*.15,w,h*.85);
+      ctx.fillStyle=dk(col,.18);ctx.fillRect(0,0,w,h*.18);ctx.strokeRect(0,0,w,h*.18);
+      ctx.fillStyle='#F8F4EE';ctx.strokeStyle='rgba(0,0,0,.18)';ctx.lineWidth=.5/S.zoom;
+      if(type==='bed-queen'){roundR(ctx,w*.08,h*.22,w*.35,h*.14,2/S.zoom);roundR(ctx,w*.57,h*.22,w*.35,h*.14,2/S.zoom);}
+      else{roundR(ctx,w*.15,h*.22,w*.7,h*.14,2/S.zoom);}break;
+    case 'dining-table':
+      ctx.fillStyle=col;ctx.fillRect(w*.1,h*.15,w*.8,h*.7);ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=.8/S.zoom;ctx.strokeRect(w*.1,h*.15,w*.8,h*.7);
+      ctx.fillStyle=dk(col,.08);
+      const cw2=w*.14,ch2=h*.11;
+      [[w*.22,0],[w*.62,0],[w*.22,h-ch2],[w*.62,h-ch2]].forEach(([cx,cy])=>{ctx.fillRect(cx,cy,cw2,ch2);ctx.strokeRect(cx,cy,cw2,ch2);});
+      if(w>h*1.5){[[0,h*.38],[w-ch2,h*.38]].forEach(([cx,cy])=>{ctx.fillRect(cx,cy,ch2,cw2);ctx.strokeRect(cx,cy,ch2,cw2);});}break;
+    case 'coffee-table':ctx.fillRect(w*.06,h*.1,w*.88,h*.8);ctx.strokeRect(w*.06,h*.1,w*.88,h*.8);break;
+    case 'desk':
+      ctx.fillRect(0,0,w,h);ctx.strokeRect(0,0,w,h);
+      ctx.fillStyle='#222';ctx.fillRect(w*.32,h*.1,w*.36,h*.55);
+      ctx.fillStyle='#111';ctx.fillRect(w*.34,h*.13,w*.32,h*.48);
+      ctx.fillStyle=dk(col,.08);ctx.fillRect(w*.42,h*.62,w*.16,h*.2);break;
+    case 'bathtub':
+      ctx.fillRect(0,0,w,h);ctx.strokeRect(0,0,w,h);
+      ctx.fillStyle='#B0D8E2';ctx.strokeStyle='#7AABB8';
+      ctx.beginPath();ctx.ellipse(w/2,h*.58,w*.38,h*.32,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+      ctx.fillStyle='#444';ctx.beginPath();ctx.arc(w/2,h*.82,w*.04,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle=dk(col,.12);ctx.fillRect(w*.1,0,w*.8,h*.14);break;
+    case 'toilet':
+      ctx.fillStyle=dk(col,.1);ctx.fillRect(w*.1,0,w*.8,h*.32);ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=.8/S.zoom;ctx.strokeRect(w*.1,0,w*.8,h*.32);
+      ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(w/2,h*.68,w*.42,h*.3,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+      ctx.fillStyle='#EEE8E0';ctx.beginPath();ctx.ellipse(w/2,h*.68,w*.34,h*.24,0,0,Math.PI*2);ctx.fill();ctx.stroke();break;
+    case 'sink':
+      ctx.fillRect(0,0,w,h);ctx.strokeRect(0,0,w,h);
+      ctx.fillStyle='#B8E0E8';ctx.strokeStyle='#7AABB8';
+      ctx.beginPath();ctx.ellipse(w/2,h/2,w*.34,h*.34,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+      ctx.fillStyle='#444';ctx.beginPath();ctx.arc(w/2,h/2,w*.06,0,Math.PI*2);ctx.fill();break;
+    case 'counter':
+      ctx.fillRect(0,0,w,h);ctx.strokeRect(0,0,w,h);
+      ctx.fillStyle='#B0D5DB';ctx.fillRect(w*.04,h*.15,w*.22,h*.7);ctx.strokeRect(w*.04,h*.15,w*.22,h*.7);
+      ctx.strokeStyle='rgba(0,0,0,.15)';ctx.lineWidth=.6/S.zoom;
+      [[w*.32],[w*.6]].forEach(([x])=>{ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();});break;
+    case 'tv':
+      ctx.fillRect(0,h*.5,w,h*.5);ctx.strokeRect(0,h*.5,w,h*.5);
+      ctx.fillStyle='#141414';ctx.fillRect(w*.04,0,w*.92,h*.47);
+      ctx.fillStyle='rgba(20,50,70,.6)';ctx.fillRect(w*.07,h*.04,w*.86,h*.38);break;
+    case 'bookshelf':
+      ctx.fillRect(0,0,w,h);ctx.strokeRect(0,0,w,h);
+      ctx.strokeStyle='rgba(0,0,0,.2)';ctx.lineWidth=.6/S.zoom;
+      for(let s=1;s<4;s++){ctx.beginPath();ctx.moveTo(w*s/4,0);ctx.lineTo(w*s/4,h);ctx.stroke();}
+      ['#A84040','#4060A0','#5A8040','#A06020','#604080','#208070'].forEach((bc,i)=>{
+        ctx.fillStyle=bc;const bw=w/4*.6,bx=w*(i%4)/4+w/4*.2;const by=h*(i>3?.1:.15);ctx.fillRect(bx,by,bw,h*.7);
+      });break;
+    case 'wardrobe':
+      ctx.fillRect(0,0,w,h);ctx.strokeRect(0,0,w,h);
+      ctx.strokeStyle='rgba(0,0,0,.25)';ctx.lineWidth=.8/S.zoom;ctx.beginPath();ctx.moveTo(w/2,0);ctx.lineTo(w/2,h);ctx.stroke();
+      ctx.fillStyle='#888';ctx.fillRect(w*.42,h*.45,w*.06,h*.1);ctx.fillRect(w*.52,h*.45,w*.06,h*.1);break;
+    case 'stairs':
+      ctx.fillStyle=dk(col,.05);ctx.fillRect(0,0,w,h);ctx.strokeStyle='rgba(0,0,0,.3)';ctx.lineWidth=.8/S.zoom;ctx.strokeRect(0,0,w,h);
+      const steps=8;
+      for(let i=0;i<steps;i++){
+        const sy=h*i/steps;ctx.strokeStyle=`rgba(0,0,0,${.12+i*.04})`;ctx.lineWidth=(1+i*.05)/S.zoom;
+        ctx.beginPath();ctx.moveTo(0,sy);ctx.lineTo(w,sy);ctx.stroke();
+      }
+      ctx.fillStyle='rgba(0,0,0,.2)';ctx.font=`${8/S.zoom}px Raleway,sans-serif`;
+      ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('UP',w/2,h/2);break;
+    case 'plant':
+      ctx.fillStyle='#5A8A30';ctx.beginPath();ctx.arc(w/2,h*.45,w*.35,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#3E6820';ctx.beginPath();ctx.arc(w*.35,h*.3,w*.22,0,Math.PI*2);ctx.fill();
+      ctx.beginPath();ctx.arc(w*.65,h*.3,w*.22,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#8B5E3C';ctx.fillRect(w*.3,h*.7,w*.4,h*.3);ctx.strokeStyle='rgba(0,0,0,.3)';ctx.lineWidth=.6/S.zoom;ctx.strokeRect(w*.3,h*.7,w*.4,h*.3);break;
+    default:ctx.fillRect(0,0,w,h);ctx.strokeRect(0,0,w,h);
+  }
+}
+
+function roundR(c,x,y,w,h,r){
+  c.beginPath();c.moveTo(x+r,y);c.lineTo(x+w-r,y);c.arcTo(x+w,y,x+w,y+r,r);
+  c.lineTo(x+w,y+h-r);c.arcTo(x+w,y+h,x+w-r,y+h,r);c.lineTo(x+r,y+h);
+  c.arcTo(x,y+h,x,y+h-r,r);c.lineTo(x,y+r);c.arcTo(x,y,x+r,y,r);c.closePath();c.fill();c.stroke();
+}
+
+function rSel() {
+  const obj=getObj();if(!obj) return;
+  const {type}=S.selected;
+  ctx.strokeStyle='#C6982A';ctx.lineWidth=2/S.zoom;ctx.setLineDash([5/S.zoom,3/S.zoom]);
+  if(type==='room'){
+    ctx.strokeRect(obj.x*G-4/S.zoom,obj.y*G-4/S.zoom,obj.w*G+8/S.zoom,obj.h*G+8/S.zoom);
+    ctx.setLineDash([]);ctx.fillStyle='#C6982A';
+    [[obj.x*G,obj.y*G],[(obj.x+obj.w)*G,obj.y*G],[obj.x*G,(obj.y+obj.h)*G],[(obj.x+obj.w)*G,(obj.y+obj.h)*G]].forEach(([hx,hy])=>{ctx.fillRect(hx-4/S.zoom,hy-4/S.zoom,8/S.zoom,8/S.zoom);});
+  } else if(type==='furniture'){
+    ctx.strokeRect(obj.x*G-3/S.zoom,obj.y*G-3/S.zoom,obj.w*G+6/S.zoom,obj.h*G+6/S.zoom);
+    ctx.setLineDash([]);ctx.fillStyle='#C6982A';ctx.beginPath();ctx.arc((obj.x+obj.w/2)*G,(obj.y+obj.h/2)*G,4/S.zoom,0,Math.PI*2);ctx.fill();
+  } else if(type==='wall'){
+    ctx.beginPath();ctx.moveTo(obj.x1*G,obj.y1*G);ctx.lineTo(obj.x2*G,obj.y2*G);ctx.stroke();
+    ctx.setLineDash([]);ctx.fillStyle='#C6982A';
+    ctx.beginPath();ctx.arc(obj.x1*G,obj.y1*G,4/S.zoom,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.arc(obj.x2*G,obj.y2*G,4/S.zoom,0,Math.PI*2);ctx.fill();
+  } else {
+    ctx.strokeRect(obj.x*G-8/S.zoom,obj.y*G-8/S.zoom,16/S.zoom,16/S.zoom);
+  }
+  ctx.setLineDash([]);
+}
+
+function rPreview() {
+  if(!S.ds||!S.de) return;
+  const s=S.ds,e=S.de;
+  ctx.strokeStyle='#C6982A';ctx.lineWidth=1.5/S.zoom;ctx.setLineDash([5/S.zoom,4/S.zoom]);
+  if(S.tool==='room'){
+    const x=Math.min(s.x,e.x),y=Math.min(s.y,e.y),w=Math.abs(e.x-s.x),h=Math.abs(e.y-s.y);
+    ctx.strokeRect(x*G,y*G,w*G,h*G);ctx.setLineDash([]);
+    if(w>1&&h>1){ctx.fillStyle='rgba(198,152,42,.85)';ctx.font=`${12/S.zoom}px Raleway,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(`${w.toFixed(1)}' × ${h.toFixed(1)}'`,(x+w/2)*G,(y+h/2)*G);}
+  } else if(S.tool==='wall'){
+    ctx.beginPath();ctx.moveTo(s.x*G,s.y*G);ctx.lineTo(e.x*G,e.y*G);ctx.stroke();ctx.setLineDash([]);
+    const len=Math.hypot(e.x-s.x,e.y-s.y);
+    ctx.fillStyle='rgba(198,152,42,.85)';ctx.font=`${11/S.zoom}px Raleway,sans-serif`;ctx.textAlign='center';ctx.textBaseline='bottom';
+    ctx.fillText(`${len.toFixed(1)}'`,(s.x+e.x)*G/2,(s.y+e.y)*G/2-6/S.zoom);
+  }
+  ctx.setLineDash([]);
+}
+
+// ─────────────────────────────────────────────────────
+// MOUSE EVENTS
+// ─────────────────────────────────────────────────────
+let midDrag=false,midStart=null,panAtMid=null;
+
+canvas.addEventListener('mousedown',e=>{
+  const mp=getMP(e);
+  if(e.button===1){midDrag=true;midStart=mp;panAtMid={...S.pan};e.preventDefault();return;}
+  if(e.button!==0) return;
+  const {x:wx,y:wy}=s2w(mp.x,mp.y);const sx=snapV(wx),sy=snapV(wy);
+  if(S.tool==='select'){
+    const hit=hitAny(wx,wy);
+    if(hit){
+      let t='room';
+      if(S.furniture.find(o=>o.id===hit.id)) t='furniture';
+      else if(S.doors.find(o=>o.id===hit.id)) t='door';
+      else if(S.windows.find(o=>o.id===hit.id)) t='window';
+      else if(S.walls.find(o=>o.id===hit.id)) t='wall';
+      S.selected={type:t,id:hit.id};S.dragging=true;S.dragSt={x:wx,y:wy};S.dragOrg={x:hit.x,y:hit.y,x1:hit.x1,y1:hit.y1,x2:hit.x2,y2:hit.y2};
+    } else { S.selected=null; }
+    updSelPanel();render();
+  } else if(S.tool==='room'||S.tool==='wall'){S.drawing=true;S.ds={x:sx,y:sy};S.de={x:sx,y:sy};}
+  else if(S.tool==='door'){saveH();S.doors.push({id:uid(),x:sx,y:sy,rot:0});render();}
+  else if(S.tool==='window'){saveH();S.windows.push({id:uid(),x:sx,y:sy,rot:0});render();}
+  else if(S.tool==='furniture'){const d=FDIMS[S.furnType]||{w:4,h:3};saveH();S.furniture.push({id:uid(),type:S.furnType,x:snapV(sx-d.w/2),y:snapV(sy-d.h/2),w:d.w,h:d.h,rot:0,col:'#D0C4B4'});render();}
+  else if(S.tool==='erase'){const hit=hitAny(wx,wy);if(hit){saveH();['furniture','doors','windows','walls','rooms'].forEach(k=>{S[k]=S[k].filter(o=>o.id!==hit.id);});if(S.selected&&S.selected.id===hit.id){S.selected=null;updSelPanel();}render();}}
+});
+
+canvas.addEventListener('mousemove',e=>{
+  const mp=getMP(e);
+  if(midDrag){S.pan.x=panAtMid.x+(mp.x-midStart.x);S.pan.y=panAtMid.y+(mp.y-midStart.y);render();return;}
+  const {x:wx,y:wy}=s2w(mp.x,mp.y);updStatus(wx,wy);
+  if(S.tool==='select'){canvas.style.cursor=hitAny(wx,wy)?'move':'default';}else{canvas.style.cursor='crosshair';}
+  if(S.dragging&&S.dragSt){
+    const dx=wx-S.dragSt.x,dy=wy-S.dragSt.y;const obj=getObj();
+    if(obj){
+      const {type}=S.selected;
+      if(type==='room'||type==='furniture'){obj.x=snapV(S.dragOrg.x+dx);obj.y=snapV(S.dragOrg.y+dy);}
+      else if(type==='wall'){obj.x1=snapV(S.dragOrg.x1+dx);obj.y1=snapV(S.dragOrg.y1+dy);obj.x2=snapV(S.dragOrg.x2+dx);obj.y2=snapV(S.dragOrg.y2+dy);}
+      else if(type==='door'||type==='window'){obj.x=snapV(S.dragOrg.x+dx);obj.y=snapV(S.dragOrg.y+dy);}
+      render();
+    }
+  }
+  if(S.drawing){S.de={x:snapV(wx),y:snapV(wy)};render();}
+});
+
+canvas.addEventListener('mouseup',e=>{
+  if(e.button===1){midDrag=false;return;}if(e.button!==0) return;
+  if(S.dragging){if(getObj()) saveH();S.dragging=false;S.dragSt=null;S.dragOrg=null;updSelPanel();render();return;}
+  if(S.drawing&&S.ds&&S.de){
+    const s=S.ds,en=S.de;
+    if(S.tool==='room'){const x=Math.min(s.x,en.x),y=Math.min(s.y,en.y),w=Math.abs(en.x-s.x),h=Math.abs(en.y-s.y);if(w>=1&&h>=1){saveH();S.rooms.push({id:uid(),x,y,w,h,floorTex:S.floorTex,wallCol:S.wallCol,name:'Room'});}}
+    else if(S.tool==='wall'){const len=Math.hypot(en.x-s.x,en.y-s.y);if(len>=.5){saveH();S.walls.push({id:uid(),x1:s.x,y1:s.y,x2:en.x,y2:en.y,col:'#2E2518'});}}
+    S.drawing=false;S.ds=null;S.de=null;render();
+  }
+});
+
+canvas.addEventListener('wheel',e=>{
+  e.preventDefault();const mp=getMP(e);const f=e.deltaY<0?1.12:.9;
+  const nz=Math.min(5,Math.max(.15,S.zoom*f));
+  S.pan.x=mp.x-(mp.x-S.pan.x)*(nz/S.zoom);S.pan.y=mp.y-(mp.y-S.pan.y)*(nz/S.zoom);S.zoom=nz;
+  document.getElementById('zdisp').textContent=Math.round(S.zoom*100)+'%';render();
+},{passive:false});
+
+canvas.addEventListener('contextmenu',e=>{
+  e.preventDefault();if(!S.selected) return;const obj=getObj();if(!obj) return;
+  const {type}=S.selected;
+  if(['door','window','furniture'].includes(type)){saveH();obj.rot=((obj.rot||0)+Math.PI/2)%(Math.PI*2);render();}
+});
+
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT') return;
+  if(e.key==='Delete'||e.key==='Backspace') delSelected();
+  else if(e.key==='z'&&(e.ctrlKey||e.metaKey)){e.shiftKey?doRedo():doUndo();}
+  else if(e.key==='y'&&(e.ctrlKey||e.metaKey)) doRedo();
+  else if(e.key==='r'||e.key==='R'){const obj=getObj();if(!obj) return;const {type}=S.selected||{};if(['door','window','furniture'].includes(type)){saveH();obj.rot=((obj.rot||0)+Math.PI/2)%(Math.PI*2);render();}}
+  else if(e.key==='Escape'){S.drawing=false;S.ds=null;S.de=null;S.selected=null;updSelPanel();render();}
+  const km={v:'select',n:'room',w:'wall',d:'door',i:'window',f:'furniture',e:'erase'};
+  if(!e.ctrlKey&&!e.metaKey&&km[e.key]) setTool(km[e.key]);
+});
+
+// ─────────────────────────────────────────────────────
+// TOOL SWITCHING
+// ─────────────────────────────────────────────────────
+function setTool(t) {
+  S.tool=t;S.drawing=false;
+  document.querySelectorAll('.tbtn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tool-'+t)?.classList.add('active');
+  document.getElementById('tool-hint').textContent=HINTS[t]||'';
+  document.getElementById('s-tool').textContent=t.charAt(0).toUpperCase()+t.slice(1);
+  canvas.style.cursor=t==='select'?'default':'crosshair';
+}
+
+// ─────────────────────────────────────────────────────
+// UNDO / REDO
+// ─────────────────────────────────────────────────────
+function doUndo() {
+  if(!S.history.length) return;
+  S.future.push(JSON.stringify({rooms:S.rooms,walls:S.walls,doors:S.doors,windows:S.windows,furniture:S.furniture}));
+  const p=JSON.parse(S.history.pop());S.rooms=p.rooms;S.walls=p.walls;S.doors=p.doors;S.windows=p.windows;S.furniture=p.furniture;
+  S.selected=null;updHistBtns();updSelPanel();render();
+}
+function doRedo() {
+  if(!S.future.length) return;
+  S.history.push(JSON.stringify({rooms:S.rooms,walls:S.walls,doors:S.doors,windows:S.windows,furniture:S.furniture}));
+  const n=JSON.parse(S.future.pop());S.rooms=n.rooms;S.walls=n.walls;S.doors=n.doors;S.windows=n.windows;S.furniture=n.furniture;
+  S.selected=null;updHistBtns();updSelPanel();render();
+}
+
+// ─────────────────────────────────────────────────────
+// SELECTION PANEL
+// ─────────────────────────────────────────────────────
+function updSelPanel() {
+  const area=document.getElementById('selarea');const obj=getObj();
+  if(!obj){area.innerHTML='<p class="nosel">Nothing selected.<br>Click any object to select it.</p>';return;}
+  const {type}=S.selected;let h='<div class="selbox">';
+  h+=`<div class="selrow"><span class="selk">Type</span><span class="selv">${type.charAt(0).toUpperCase()+type.slice(1)}</span></div>`;
+  if(type==='room'){
+    h+=`<div class="selrow"><span class="selk">Width</span><span class="selv">${obj.w.toFixed(1)} ft</span></div>`;
+    h+=`<div class="selrow"><span class="selk">Depth</span><span class="selv">${obj.h.toFixed(1)} ft</span></div>`;
+    h+=`<div class="selrow"><span class="selk">Area</span><span class="selv">${(obj.w*obj.h).toFixed(1)} sq ft</span></div>`;
+    h+=`<div class="selrow"><span class="selk">Texture</span><span class="selv">${TEXTURES.find(t=>t.id===obj.floorTex)?.label||obj.floorTex}</span></div>`;
+    h+=`<input class="selinput" id="rnin" value="${obj.name}" placeholder="Room name">`;
+  } else if(type==='wall'){
+    h+=`<div class="selrow"><span class="selk">Length</span><span class="selv">${Math.hypot(obj.x2-obj.x1,obj.y2-obj.y1).toFixed(1)} ft</span></div>`;
+  } else if(type==='furniture'){
+    h+=`<div class="selrow"><span class="selk">Type</span><span class="selv">${obj.type.replace(/-/g,' ')}</span></div>`;
+    h+=`<div class="selrow"><span class="selk">Size</span><span class="selv">${obj.w}' × ${obj.h}'</span></div>`;
+    h+='<p style="font-size:.55rem;color:rgba(255,255,255,.25);margin-top:5px">Press R or right-click to rotate</p>';
+  }
+  h+='</div><button class="delbtn" id="delbtn">✕ Delete Object</button>';
+  area.innerHTML=h;
+  document.getElementById('rnin')?.addEventListener('input',e=>{const o=getObj();if(o){o.name=e.target.value;render();}});
+  document.getElementById('delbtn')?.addEventListener('click',delSelected);
+}
+
+// ─────────────────────────────────────────────────────
+// PANELS SETUP
+// ─────────────────────────────────────────────────────
+function buildTexPanel() {
+  const g=document.getElementById('texgrid');g.innerHTML='';
+  TEXTURES.forEach(t=>{
+    const div=document.createElement('div');div.className='texitem'+(S.floorTex===t.id?' active':'');div.dataset.tid=t.id;
+    div.appendChild(makeSwatchCanvas(t.id));
+    const lbl=document.createElement('div');lbl.className='texlabel';lbl.textContent=t.label;div.appendChild(lbl);
+    div.addEventListener('click',()=>{
+      S.floorTex=t.id;const o=getObj();if(o&&S.selected?.type==='room'){saveH();o.floorTex=t.id;render();updSelPanel();}
+      document.querySelectorAll('.texitem').forEach(el=>el.classList.remove('active'));div.classList.add('active');
+    });g.appendChild(div);
+  });
+}
+
+function buildWCPanel() {
+  const g=document.getElementById('wcgrid');g.innerHTML='';
+  WALL_COLORS.forEach(col=>{
+    const div=document.createElement('div');div.className='wcitem'+(S.wallCol===col?' active':'');
+    div.style.background=col;
+    if(['#F5F0E8','#FFFFFF','#F0EAD6','#E8DDD0'].includes(col)) div.style.boxShadow='inset 0 0 0 1px rgba(0,0,0,.15)';
+    div.title=col;
+    div.addEventListener('click',()=>{
+      S.wallCol=col;const o=getObj();if(o&&S.selected?.type==='room'){saveH();o.wallCol=col;render();}
+      document.querySelectorAll('.wcitem').forEach(el=>{el.classList.remove('active');el.style.border='2px solid transparent';});
+      div.classList.add('active');div.style.border='2px solid #C6982A';
+    });g.appendChild(div);
+  });
+}
+
+// ─────────────────────────────────────────────────────
+// BUTTON WIRING
+// ─────────────────────────────────────────────────────
+document.querySelectorAll('.tbtn').forEach(btn=>{const t=btn.id.replace('tool-','');btn.addEventListener('click',()=>setTool(t));});
+document.getElementById('btn-undo').addEventListener('click',doUndo);
+document.getElementById('btn-redo').addEventListener('click',doRedo);
+document.getElementById('btn-grid').addEventListener('click',e=>{S.showGrid=!S.showGrid;e.currentTarget.classList.toggle('active-on',S.showGrid);render();});
+document.getElementById('btn-snap').addEventListener('click',e=>{S.snap=!S.snap;e.currentTarget.classList.toggle('active-on',S.snap);});
+document.getElementById('btn-zin').addEventListener('click',()=>{S.zoom=Math.min(5,S.zoom*1.25);document.getElementById('zdisp').textContent=Math.round(S.zoom*100)+'%';render();});
+document.getElementById('btn-zout').addEventListener('click',()=>{S.zoom=Math.max(.15,S.zoom*.8);document.getElementById('zdisp').textContent=Math.round(S.zoom*100)+'%';render();});
+document.getElementById('btn-fit').addEventListener('click',()=>{S.zoom=1;S.pan={x:60,y:40};document.getElementById('zdisp').textContent='100%';render();});
+document.getElementById('btn-clear').addEventListener('click',()=>{if(!confirm('Clear all objects?')) return;saveH();S.rooms=[];S.walls=[];S.doors=[];S.windows=[];S.furniture=[];S.selected=null;updSelPanel();render();});
+document.getElementById('btn-export').addEventListener('click',()=>{const a=document.createElement('a');a.download='studio-vision-floor-plan.png';a.href=canvas.toDataURL('image/png');a.click();});
+document.querySelectorAll('.fbtn').forEach(btn=>{btn.addEventListener('click',()=>{S.furnType=btn.dataset.ft;document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');setTool('furniture');});});
+
+// ─────────────────────────────────────────────────────
+// CANVAS RESIZE
+// ─────────────────────────────────────────────────────
+function resizeCanvas(){const wrap=canvas.parentElement;canvas.width=wrap.clientWidth;canvas.height=wrap.clientHeight-40-20;render();}
+new ResizeObserver(resizeCanvas).observe(canvas.parentElement);
+
+// ─────────────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────────────
+function init(){
+  initTextures();buildTexPanel();buildWCPanel();updSelPanel();resizeCanvas();
+  const addRoom=(x,y,w,h,tex,wc,name)=>S.rooms.push({id:uid(),x,y,w,h,floorTex:tex,wallCol:wc,name});
+  const addFurn=(type,x,y)=>{const d=FDIMS[type]||{w:4,h:3};S.furniture.push({id:uid(),type,x,y,w:d.w,h:d.h,rot:0,col:'#C8BCA8'});};
+  addRoom(5, 5, 20,14,'hw-light',  '#F5F0E8','Living Room');
+  addRoom(25,5, 12,14,'tile-white','#FFFFFF', 'Kitchen');
+  addRoom(37,5, 10,14,'tile-gray', '#F0EAD6','Dining Room');
+  addRoom(5, 19,16,13,'marble',    '#F5F0E8','Master Bedroom');
+  addRoom(21,19,10,13,'tile-white','#FFFFFF', 'Master Bath');
+  addRoom(31,19,10,13,'carpet',    '#F0EAD6','Bedroom 2');
+  addRoom(41,19, 6,13,'tile-gray', '#F5F0E8','Bath 2');
+  addRoom(5, 32, 8, 6,'concrete',  '#E8E4DC','Garage');
+  addRoom(13,32,12, 6,'carpet',    '#F2EDE4','Bedroom 3');
+  addFurn('sofa',7,12);addFurn('coffee-table',9,16);addFurn('tv',6,6);
+  addFurn('dining-table',37.5,7);addFurn('bed-queen',6,20);addFurn('bathtub',22,22);
+  addFurn('toilet',22,25.5);addFurn('sink',24.5,25.5);addFurn('counter',25.5,5);
+  addFurn('bed-twin',32,20);addFurn('wardrobe',32,27);addFurn('plant',23,6);
+  S.doors.push({id:uid(),x:21,y:19,rot:0},{id:uid(),x:31,y:19,rot:0},{id:uid(),x:41,y:19,rot:0},{id:uid(),x:13,y:32,rot:0});
+  render();
+}
+
+// ─────────────────────────────────────────────────────
+// TUTORIAL
+// ─────────────────────────────────────────────────────
+(function(){
+  const TOTAL=5;let step=0;
+  const overlay=document.getElementById('tut-overlay');
+  const prevBtn=document.getElementById('tut-prev');const nextBtn=document.getElementById('tut-next');
+  const skipBtn=document.getElementById('tut-skip');const closeX=document.getElementById('tut-close-x');
+  const dotsEl=document.getElementById('tut-dots');const steps=document.querySelectorAll('.tut-step');
+  for(let i=0;i<TOTAL;i++){const d=document.createElement('div');d.className='tut-dot'+(i===0?' active':'');d.addEventListener('click',()=>goTo(i));dotsEl.appendChild(d);}
+  function goTo(n){steps[step].classList.remove('active');steps[n].classList.remove('active');void steps[n].offsetWidth;steps[n].classList.add('active');step=n;dotsEl.querySelectorAll('.tut-dot').forEach((d,i)=>d.classList.toggle('active',i===step));prevBtn.disabled=step===0;nextBtn.textContent=step===TOTAL-1?'Start Designing ✦':'Next →';}
+  function closeTut(){overlay.classList.add('hidden');canvas.style.transition='opacity .4s';canvas.style.opacity='0';setTimeout(()=>{canvas.style.opacity='1';canvas.style.transition='';},50);}
+  nextBtn.addEventListener('click',()=>{step<TOTAL-1?goTo(step+1):closeTut();});
+  prevBtn.addEventListener('click',()=>{if(step>0) goTo(step-1);});
+  skipBtn.addEventListener('click',closeTut);closeX.addEventListener('click',closeTut);
+  overlay.addEventListener('click',e=>{if(e.target===overlay) closeTut();});
+  document.addEventListener('keydown',e=>{if(overlay.classList.contains('hidden')) return;if(e.key==='ArrowRight'||e.key==='Enter') nextBtn.click();if(e.key==='ArrowLeft') prevBtn.click();if(e.key==='Escape') closeTut();});
+})();
+
+init();
+</script>
+<script src="main.js"></script>
+</body>
+</html>

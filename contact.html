@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Contact | Studio Vision</title>
+  <meta name="description" content="Get in touch with Studio Vision — Irvine CA residential architecture. Schedule your free consultation today."/>
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="Logo.png" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Raleway:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { min-height: 100vh; display: flex; flex-direction: column; }
+    main { flex: 1; }
+    footer { margin-top: auto; }
+
+    .contact-section { padding: 5rem 3rem; }
+    .contact-layout { display: grid; grid-template-columns: 1fr 1.5fr; gap: 5rem; align-items: start; }
+    @media (max-width: 800px) { .contact-layout { grid-template-columns: 1fr; gap: 2.5rem; } }
+    @media (max-width: 768px) { .contact-section { padding-left: 1.5rem; padding-right: 1.5rem; } }
+
+    .contact-info-intro { font-size: 1rem; color: var(--gray-text); font-weight: 300; line-height: 1.9; margin-bottom: 2.5rem; }
+
+    .info-item { display: flex; gap: 1rem; align-items: flex-start; padding: 1.2rem 0; border-bottom: 1px solid var(--border-light); }
+    .info-item:last-of-type { border-bottom: none; }
+    .info-icon { font-size: 1rem; color: var(--gold); min-width: 20px; margin-top: 0.2rem; }
+    .info-label { font-size: 0.65rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.2rem; }
+    .info-value { font-size: 0.95rem; font-weight: 300; color: var(--black); }
+    .info-value a { color: var(--black); text-decoration: none; transition: color 0.2s; }
+    .info-value a:hover { color: var(--gold); }
+
+    .form-wrapper { background: var(--off-white); padding: 2.8rem; border: 1px solid var(--border-light); }
+    .form-title { font-family: var(--serif); font-size: 1.6rem; font-weight: 300; margin-bottom: 0.5rem; }
+    .form-subtitle { font-size: 0.85rem; color: var(--gray-text); font-weight: 300; margin-bottom: 2rem; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    @media (max-width: 500px) { .form-row { grid-template-columns: 1fr; } }
+    .form-group { display: flex; flex-direction: column; margin-bottom: 1.2rem; }
+    label { font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--black); margin-bottom: 0.4rem; }
+    input, textarea, select {
+      font-family: var(--sans); font-size: 0.9rem; font-weight: 300;
+      padding: 0.8rem 1rem; border: 1px solid #D8D4CC; background: var(--white); color: var(--black);
+      outline: none; transition: border-color 0.2s, box-shadow 0.2s; border-radius: 0;
+      -webkit-appearance: none;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(198,152,42,0.1); }
+    textarea { resize: vertical; min-height: 130px; }
+    select { cursor: pointer; }
+    .submit-btn {
+      width: 100%; background: var(--black); color: var(--white);
+      padding: 1.1rem; font-family: var(--sans); font-size: 0.75rem; font-weight: 700;
+      letter-spacing: 0.15em; text-transform: uppercase; border: none; cursor: pointer;
+      border-radius: 0; transition: background 0.25s, transform 0.2s; margin-top: 0.5rem;
+    }
+    .submit-btn:hover { background: var(--gold); color: var(--black); transform: translateY(-2px); }
+    @media (max-width: 768px) { .form-wrapper { padding: 1.8rem; } }
+
+    /* PROMISE STRIP — contrast-fixed */
+    .promise-strip {
+      background: var(--black); padding: 3rem; display: flex;
+      justify-content: center; gap: 4rem; flex-wrap: wrap; text-align: center;
+    }
+    .promise-item .p-title { font-family: var(--serif); font-size: 1.1rem; color: var(--white); margin-bottom: 0.3rem; }
+    .promise-item .p-sub { font-size: 0.72rem; color: rgba(255,255,255,0.55); font-weight: 300; letter-spacing: 0.05em; }
+    .promise-item .p-icon { color: var(--gold); font-size: 1.2rem; margin-bottom: 0.5rem; }
+    @media (max-width: 768px) { .promise-strip { padding-left: 1.5rem; padding-right: 1.5rem; gap: 2rem; } }
+  </style>
+</head>
+<body>
+
+<header id="site-header">
+  <div class="logo"><img src="Logo.png" alt="Studio Vision"></div>
+  <nav><ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="services.html">Services</a></li>
+    <li><a href="projects.html">Projects</a></li>
+    <li><a href="testimonials.html">Testimonials</a></li>
+    <li><a href="designer.html" class="nav-designer">Designer</a></li>
+    <li><a href="contact.html" class="active nav-cta">Contact</a></li>
+  </ul></nav>
+  <button class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+
+<div class="page-hero" style="background: linear-gradient(to right, rgba(11,11,11,0.85) 50%, rgba(11,11,11,0.45)), url('photos/hero/contact.jpg') center/cover no-repeat;">
+  <div>
+    <div class="page-eyebrow">Let's Connect</div>
+    <h1>Contact Us</h1>
+  </div>
+</div>
+
+<main>
+  <section class="contact-section">
+    <div class="container">
+      <div class="contact-layout">
+
+        <!-- INFO -->
+        <div class="fade-up">
+          <div class="section-label">Reach Out</div>
+          <h2 class="section-title">We'd Love to Hear About Your Project</h2>
+          <div class="divider"></div>
+          <p class="contact-info-intro">Whether you're ready to start or just exploring ideas, we'd love to connect. Tell us about your vision, and we'll guide you through the next steps.</p>
+
+          <div class="info-item">
+            <div class="info-icon">✦</div>
+            <div>
+              <div class="info-label">Location</div>
+              <div class="info-value">Irvine, California</div>
+            </div>
+          </div>
+          <div class="info-item">
+            <div class="info-icon">✦</div>
+            <div>
+              <div class="info-label">Studio Lead</div>
+              <div class="info-value">Shalini Sharma, Architect</div>
+            </div>
+          </div>
+          <div class="info-item">
+            <div class="info-icon">✦</div>
+            <div>
+              <div class="info-label">Services</div>
+              <div class="info-value">Room Additions · Kitchen &amp; Bath Remodels · Full Home Renovations · City Permitting</div>
+            </div>
+          </div>
+          <div class="info-item">
+            <div class="info-icon">✦</div>
+            <div>
+              <div class="info-label">Response Time</div>
+              <!-- TODO: confirm 24hr response guarantee with studio before shipping -->
+              <div class="info-value">Our goal is a response within 24 hours</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- FORM -->
+        <div class="form-wrapper fade-up delay-1">
+          <div class="form-title">Start a Conversation</div>
+          <!-- TODO: confirm 24hr response guarantee with studio before shipping -->
+          <div class="form-subtitle">Fill in the details below and we'll be in touch soon.</div>
+          <form action="https://formspree.io/f/xzzglkqn" method="POST">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="name">Your Name</label>
+                <input type="text" id="name" name="name" placeholder="Jane Smith" required>
+              </div>
+              <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <input type="tel" id="phone" name="phone" placeholder="(949) 000-0000" pattern="[0-9]{10}" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="email">Email Address</label>
+              <input type="email" id="email" name="email" placeholder="jane@example.com" required>
+            </div>
+            <div class="form-group">
+              <label for="service">Service Interested In</label>
+              <select id="service" name="service">
+                <option value="">Select a service...</option>
+                <option value="room-addition">Room Addition</option>
+                <option value="kitchen">Kitchen Remodel</option>
+                <option value="bathroom">Bathroom Remodel</option>
+                <option value="full-remodel">Full Home Remodel</option>
+                <option value="permitting">City Permitting</option>
+                <option value="other">Other / Not Sure Yet</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="message">Tell Us About Your Project</label>
+              <textarea id="message" name="message" placeholder="Describe your project, goals, and any specific questions you have..." required></textarea>
+            </div>
+            <button type="submit" class="submit-btn">Send Message →</button>
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- PROMISE STRIP -->
+<!-- TODO: confirm "5★ Rated / 100% client satisfaction" with studio before shipping -->
+<div class="promise-strip">
+  <div class="promise-item">
+    <div class="p-icon">◆</div>
+    <div class="p-title">Free Consultation</div>
+    <div class="p-sub">No commitment required</div>
+  </div>
+  <div class="promise-item">
+    <div class="p-icon">◆</div>
+    <div class="p-title">25+ Years Experience</div>
+    <div class="p-sub">Proven residential expertise</div>
+  </div>
+  <div class="promise-item">
+    <div class="p-icon">◆</div>
+    <div class="p-title">Highly Rated</div>
+    <div class="p-sub">Consistently 5-star reviews</div>
+  </div>
+  <div class="promise-item">
+    <div class="p-icon">◆</div>
+    <div class="p-title">Local Experts</div>
+    <div class="p-sub">Irvine, CA specialists</div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-logo"><img src="Logo.png" alt="Studio Vision"></div>
+  <div class="footer-gold-line"></div>
+  <nav><ul>
+    <li><a href="index.html">Home</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="services.html">Services</a></li>
+    <li><a href="projects.html">Projects</a></li>
+    <li><a href="testimonials.html">Testimonials</a></li>
+    <li><a href="designer.html">Designer</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul></nav>
+  <p class="copy">© 2025 Studio Vision | Residential Architecture | Irvine, CA</p>
+</footer>
+
+<script src="main.js"></script>
+</body>
+</html>
